@@ -1,0 +1,14 @@
+VoxTrace / 声迹 — unofficial Windows desktop adaptation.
+Based on https://github.com/breezeblue-ai/breeze-tts
+Upstream commit a43d19e718b322e1cb3b2aa66f6d37d7945f4b21.
+Modified breeze_infer/api.py for the local UI, references and generation archive.
+Added web.html, voices.py, desktop shell, packaging and documentation.
+Original code and application modifications are under Apache-2.0.
+Model weights are not bundled. Model terms are separate from the code license.
+Breeze TTS 2 is licensed under the BreezeBlue Research and Non-Commercial
+License Agreement. Copyright (c) 2026 RESONIA, INC. All Rights Reserved.
+Third-party notices in the Windows build: runtime/LICENSE.txt (Python),
+runtime/installer (pip and vendored packages), desktop/LICENSE.txt and
+desktop/NOTICE.txt (WebView2 SDK), desktop/sox*.whl (BSD license inside).
+
+Audio samples in desktop/presets are locally synthesized Breeze TTS 2 outputs. Research and non-commercial use only. See desktop/MODEL-LICENSE.txt.

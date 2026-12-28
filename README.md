@@ -1,3 +1,19 @@
+# 声迹 VoxTrace · 非官方 Windows 桌面版
+
+[桌面版使用、构建和授权说明](WINDOWS.md) · 基于 Breeze TTS 2 的中文语音工作台。程序源码采用 Apache-2.0，模型与本地输出受单独的研究和非商业许可约束。发行包不含权重。
+
+## Windows 预览版
+
+[下载 Windows x64 预览版](https://github.com/Yeeexiu/VoxTrace/releases/tag/v0.1.0-preview.1) · [所有版本](https://github.com/Yeeexiu/VoxTrace/releases)
+
+- 单人配音支持文字描述、参考录音和多版本试听。角色库支持收藏和导入导出。
+- 对话支持逐句分配角色、重生成、调整停顿和合并下载 WAV。
+- 工作台提供中英文界面、生成记录、配置复用和批量推理。
+
+请解压完整的 VoxTrace-Windows-x64.zip 后运行 VoxTrace.exe。首次启动需要联网下载依赖和模型。建议使用至少 12 GB 显存的 NVIDIA 显卡，预留 25 GB 磁盘空间。预览版未签名。使用他人声音前请先取得授权。
+
+## 以下为上游项目说明
+
 <div align="center">
   <a href="https://breezeblue.ai/"><img src="assets/breezeblue-logo.png" alt="BreezeBlue" width="35%"></a>
   <br><br>
@@ -244,3 +260,4 @@ If you have an active paid subscription, outputs you generate through BreezeBlue
 You are responsible for complying with applicable laws and obtaining all necessary rights and consents for inputs, reference audio, voices, and outputs. Unauthorized voice cloning, impersonation, fraud, and other unlawful or harmful uses are prohibited.
 
 The code and Model Materials are provided "AS IS," without warranties or liability to the maximum extent permitted by law. Third-party components remain subject to their respective licenses.
+

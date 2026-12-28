@@ -17,3 +17,14 @@ htmlcov/
 .env.*
 !.env.example
 
+
+.venv/
+checkpoints/
+outputs/
+runtime/
+dist/
+.kits/
+*.log
+desktop/accepted-*
+desktop/progress.txt
+!desktop/presets/*/voice.wav

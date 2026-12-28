@@ -1,3 +1,4 @@
+# Modified for VoxTrace: local web UI, WAV archive, references and role management.
 """Thin streaming API over the PyTorch Breeze inference runtime."""
 
 from __future__ import annotations
@@ -5,10 +6,13 @@ from __future__ import annotations
 import argparse
 import asyncio
 import hashlib
+import io
+import wave
 import json
 import logging
 import os
 import tempfile
+import zipfile
 import threading
 import uuid
 from collections.abc import AsyncIterator, Callable, Generator, Iterator
@@ -20,7 +24,7 @@ import anyio
 import numpy as np
 import torch
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import JSONResponse, Response, StreamingResponse
+from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
 from starlette.concurrency import run_in_threadpool
 from starlette.types import Receive, Scope, Send
 from transformers.generation.logits_process import LogitsProcessorList
@@ -333,6 +337,138 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(title="Breeze TTS API", lifespan=_lifespan)
 
 
+from datetime import datetime
+from fastapi import Header
+from fastapi.responses import FileResponse
+
+from breeze_infer.voices import router as voice_router
+app.include_router(voice_router)
+
+ASSETS = REPO_ROOT.parent / "outputs" / "生成音频"
+ASSETS.mkdir(parents=True, exist_ok=True)
+
+
+REFS = ASSETS / "参考录音"
+
+
+@app.get("/references/{key}")
+def get_reference(key: str):
+    if len(key) != 64 or any(c not in "0123456789abcdef" for c in key):
+        raise HTTPException(404)
+    path = REFS / key
+    if not path.is_file():
+        raise HTTPException(404)
+    return FileResponse(path, media_type="application/octet-stream")
+
+
+def archive_audio(data, metadata, reference=None):
+    if reference:
+        REFS.mkdir(exist_ok=True)
+        key = hashlib.sha256(reference).hexdigest()
+        if not (REFS / key).exists():
+            (REFS / key).write_bytes(reference)
+        metadata["reference"] = key
+    path = ASSETS / (datetime.now().strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:8] + ".wav")
+    path.with_suffix(".json").write_text(json.dumps(metadata, ensure_ascii=False), encoding="utf-8")
+    tmp = path.with_suffix(".part")
+    tmp.write_bytes(data)
+    tmp.replace(path)
+    return path.name
+
+
+@app.get("/history")
+def history():
+    rows = []
+    for path in ASSETS.glob("*.wav"):
+        if path.is_symlink() or not path.is_file():
+            continue
+        try:
+            meta = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            meta = {}
+        rows.append(dict(name=path.name, time=path.stat().st_mtime, meta=meta))
+    return {"folder": str(ASSETS), "items": sorted(rows, key=lambda r: r["time"], reverse=True)}
+
+
+_history_lock = threading.Lock()
+
+
+@app.post("/history/download")
+def download_history(names: list[str], x_breeze: str = Header()):
+    if x_breeze != "local":
+        raise HTTPException(403)
+    if not names or len(names) != len(set(names)):
+        raise HTTPException(400, "请选择音频")
+    with _history_lock:
+        files = {p.name: p for p in ASSETS.glob("*.wav") if p.is_file() and not p.is_symlink()}
+        if any(n not in files for n in names):
+            raise HTTPException(404, "记录已变动，请刷新后重试")
+        if sum(files[n].stat().st_size for n in names) > 256 * 1024 * 1024:
+            raise HTTPException(413, "选中音频超过 256 MB，请分批下载")
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as archive:
+            for name in names:
+                archive.write(files[name], name)
+    return Response(buf.getvalue(), media_type="application/zip",
+                    headers={"Cache-Control":"no-store","Content-Disposition":"attachment; filename=VoxTrace.zip"})
+
+
+@app.post("/history/trash")
+def trash_history(names: list[str], x_breeze: str = Header()):
+    if x_breeze != "local":
+        raise HTTPException(403)
+    if not names or len(names) != len(set(names)):
+        raise HTTPException(400, "请选择有效的生成记录")
+    with _history_lock:
+        files = {p.name: p for p in ASSETS.glob("*.wav")
+                 if not p.is_symlink() and p.is_file()}
+        sources = []
+        for name in names:
+            audio = files.get(name)
+            if audio is None:
+                raise HTTPException(404, "记录已变动，请刷新后重试")
+            sources.append(audio)
+            meta = audio.with_suffix(".json")
+            if meta.is_file() and not meta.is_symlink():
+                sources.append(meta)
+        trash = ASSETS / "回收站"
+        if trash.resolve().parent != ASSETS.resolve() or trash.is_symlink():
+            raise HTTPException(400, "回收站路径无效")
+        dest = trash / (datetime.now().strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:8])
+        moved = []
+        try:
+            dest.mkdir(parents=True)
+            for path in sources:
+                path.rename(dest / path.name)
+                moved.append(path)
+        except OSError as error:
+            for path in reversed(moved):
+                (dest / path.name).rename(path)
+            raise HTTPException(409, "移动失败，请关闭占用文件的程序后重试") from error
+    return {"count": len(names)}
+
+
+@app.get("/history/{name}")
+def recording(name: str):
+    path = ASSETS / name
+    if path.name != name or path.suffix.lower() != ".wav" or path.resolve().parent != ASSETS.resolve() or not path.is_file():
+        raise HTTPException(404)
+    return FileResponse(path, media_type="audio/wav")
+
+
+@app.post("/open-folder")
+def open_folder(x_breeze: str = Header()):
+    if x_breeze != "local":
+        raise HTTPException(403)
+    os.startfile(str(ASSETS))
+    return {"ok": True}
+
+
+@app.get("/", response_class=HTMLResponse)
+def chinese_ui():
+    return HTMLResponse(Path(__file__).with_name("web.html").read_text(encoding="utf-8"))
+
+
 @app.get("/health")
 def health() -> JSONResponse:
     if not hasattr(app.state, "runtime"):
@@ -350,6 +486,13 @@ def model_info() -> JSONResponse:
 @app.post("/v1/audio/speech")
 async def speech(
     text: str = Form(...),
+    response_format: str = Form("wav"),
+    batch_id: str = Form(""),
+    role_instruction: str = Form(""),
+    trial_name: str = Form(""),
+    dialogue: bool = Form(False),
+    batch_count: int = Form(1, ge=1, le=100),
+    batch_index: int = Form(0, ge=0, le=99),
     instruction: str | None = Form(None),
     cfg_scale: float = Form(DEFAULT_CFG_SCALE),
     ref_audio: UploadFile | None = OPTIONAL_AUDIO_FILE,
@@ -385,6 +528,7 @@ async def speech(
         if has_reference:
             assert ref_audio is not None
             reference_path = await _save_upload(ref_audio)
+            ref_bytes = reference_path.read_bytes() if response_format != "pcm" else None
 
         request_id = f"api-{uuid.uuid4().hex}"
         instruction = instruction.strip() if instruction else None
@@ -399,6 +543,8 @@ async def speech(
             request["ref_audio_path"] = str(reference_path)
             request["ref_text"] = ref_text
         template_name = select_template_name(request)
+        if get_template(template_name).build_negative_segments is None:
+            cfg_scale = 1.0
 
         set_all_seeds(seed)
         inputs = prepare_inputs(
@@ -430,6 +576,41 @@ async def speech(
                 pcm = _pcm16(chunk.audio)
                 if pcm:
                     yield pcm
+
+    if response_format != "pcm":
+        def generate_wav() -> bytes:
+            try:
+                pcm_data = b"".join(body())
+                output = io.BytesIO()
+                with wave.open(output, "wb") as wav:
+                    wav.setnchannels(1)
+                    wav.setsampwidth(2)
+                    wav.setframerate(app.state.runtime.sample_rate)
+                    wav.writeframes(pcm_data)
+                return output.getvalue()
+            finally:
+                cleanup()
+
+        wav_data = await run_in_threadpool(generate_wav)
+        filename = ""
+        archived = "yes"
+        try:
+            filename = await run_in_threadpool(archive_audio, wav_data, dict(
+                text=text, instruction=instruction, seed=seed, cfg_scale=cfg_scale,
+                role_instruction=role_instruction if has_reference else "",
+                dialogue=dialogue, trial_name=trial_name[:128] if has_reference else "",
+                batch_id=batch_id or uuid.uuid4().hex, count=batch_count, index=batch_index,
+                ref_text=ref_text, ref_name=ref_audio.filename if has_reference else "",
+                ref_type=ref_audio.content_type if has_reference else "",
+            ), ref_bytes if has_reference else None)
+        except OSError:
+            logging.exception("Failed to archive WAV")
+            archived = "no"
+        return Response(
+            content=wav_data,
+            media_type="audio/wav",
+            headers={"Content-Disposition": 'inline; filename="breeze-speech.wav"', "Cache-Control": "no-store", "X-Archived": archived, "X-File": filename},
+        )
 
     return _InferenceStreamingResponse(
         body(),
@@ -475,6 +656,7 @@ def _generate_batch_pcm(
     reference_path: Path | None,
     ref_text: str,
     max_new_tokens: int,
+    speakers=None,
 ) -> list[bytes]:
     """Synthesize every text in one batched eager ``generate`` call.
 
@@ -495,8 +677,13 @@ def _generate_batch_pcm(
         if reference_path is not None:
             request["ref_audio_path"] = str(reference_path)
             request["ref_text"] = ref_text
+        if speakers:
+            path, role = speakers[index]
+            request.update(ref_audio_path=str(path), ref_text=role["text"])
         requests.append(request)
     template_name = select_template_name(requests[0])
+    if get_template(template_name).build_negative_segments is None:
+        cfg_scale = 1.0
 
     set_all_seeds(seed)
     inputs = prepare_inputs(
@@ -542,9 +729,46 @@ def _generate_batch_pcm(
     ]
 
 
+
+@app.get("/studio/capacity")
+def capacity():
+    if not torch.cuda.is_available():
+        return {"size": 1}
+    free = torch.cuda.mem_get_info()[0] / (1024 ** 3)
+    return {"size": 4 if free >= 4 else 2 if free >= 1.5 else 1}
+
+
+def archive_batch(segments, texts, speakers, reference, ref_text, instruction,
+                  cfg_scale, seed, batch_id, offset, total, dialogue):
+    names = []
+    for i, (pcm, text) in enumerate(zip(segments, texts)):
+        role = {}
+        audio, name, mime = reference
+        if speakers:
+            path, role = speakers[i]
+            audio, name, mime = path.read_bytes(), path.parent.name + ".wav", "audio/wav"
+        out = io.BytesIO()
+        with wave.open(out, "wb") as wav:
+            wav.setparams((1, 2, app.state.runtime.sample_rate, 0, "NONE", "NONE"))
+            wav.writeframes(pcm)
+        names.append(archive_audio(out.getvalue(), dict(
+            text=text, instruction=instruction, seed=seed, cfg_scale=cfg_scale,
+            role_instruction=role.get("instruction", ""), dialogue=dialogue,
+            trial_name=role.get("name", "") if dialogue else "",
+            batch_id=batch_id, count=total, index=offset+i, batch_seed=True,
+            ref_text=role.get("text", ref_text), ref_name=name, ref_type=mime,
+        ), audio))
+    return {"files": names}
+
+
 @app.post("/v1/audio/speech/batch")
 async def speech_batch(
     texts: str = Form(...),
+    studio_id: str = Form(""),
+    speaker_ids: str = Form(""),
+    offset: int = Form(0, ge=0, le=99),
+    total: int = Form(1, ge=1, le=100),
+    dialogue: bool = Form(False),
     instruction: str | None = Form(None),
     cfg_scale: float = Form(DEFAULT_CFG_SCALE),
     ref_audio: UploadFile | None = OPTIONAL_AUDIO_FILE,
@@ -574,6 +798,21 @@ async def speech_batch(
 
     try:
         parsed_texts = _parse_batch_texts(texts)
+        speakers = []
+        reference = (None, "", "")
+        if studio_id:
+            if len(parsed_texts) > 4 or offset + len(parsed_texts) > total:
+                raise HTTPException(400, "Invalid batch range")
+            if speaker_ids:
+                from breeze_infer.voices import path_for
+                ids = speaker_ids.split(",")
+                if len(ids) != len(parsed_texts) or ref_audio or instruction:
+                    raise HTTPException(400, "Invalid speaker list")
+                for key in ids:
+                    folder = path_for(key)
+                    role = json.loads((folder / "role.json").read_text(encoding="utf8"))
+                    speakers.append((folder / "voice.wav", role))
+                cfg_scale = 1.0
         if not np.isfinite(cfg_scale) or cfg_scale <= 0:
             raise HTTPException(
                 status_code=400, detail="cfg_scale must be greater than 0."
@@ -590,6 +829,9 @@ async def speech_batch(
             assert ref_audio is not None
             reference_path = await _save_upload(ref_audio)
 
+            if studio_id:
+                reference = (reference_path.read_bytes(), ref_audio.filename, ref_audio.content_type)
+
         def generate_and_cleanup() -> list[bytes]:
             try:
                 return _generate_batch_pcm(
@@ -600,7 +842,13 @@ async def speech_batch(
                     reference_path=reference_path,
                     ref_text=ref_text,
                     max_new_tokens=max_new_tokens,
+                    speakers=speakers,
                 )
+            except Exception as exc:
+                if not studio_id:
+                    raise
+                logging.exception("Studio batch failed")
+                raise HTTPException(503, "Retry sequentially") from exc
             finally:
                 cleanup()
 
@@ -621,6 +869,12 @@ async def speech_batch(
         if not worker_owns_cleanup:
             cleanup()
 
+    if studio_id:
+        if any(not segment for segment in segments):
+            raise HTTPException(503, "Empty audio")
+        return JSONResponse(await run_in_threadpool(
+            archive_batch, segments, parsed_texts, speakers, reference, ref_text,
+            instruction, cfg_scale, seed, studio_id, offset, total, dialogue))
     return Response(
         content=b"".join(segments),
         media_type="application/octet-stream",
@@ -689,3 +943,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
