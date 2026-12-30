@@ -4,7 +4,7 @@
 
 ## 从压缩包启动
 
-1. 使用 Windows 10/11 x64 和支持 CUDA 12.8 的 NVIDIA 显卡及驱动。按上游要求准备至少 12 GB 显存。预留至少 25 GB 可用空间，系统临时目录也需有足够空间。
+1. 使用 Windows 10/11 x64 和支持 CUDA 12.8 的 NVIDIA 显卡及驱动。上游报告单条常规推理约占 7.7 GiB 显存，推荐 12 GB 显卡。程序不检查显存容量，实际能否运行取决于可用显存、句长和批量大小。模型下载约 7.7 GB。开发机上模型和 Python 环境合计约 13.2 GB，首次安装还需临时解压空间。
 2. 将整个 ZIP 解压到可写的短路径，例如 D:\VoxTrace。不要单独移动 EXE。需要 .NET Framework 4.8、[WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) 和 [VC++ x64 运行库](https://aka.ms/vs/17/release/vc_redist.x64.exe)。无需预装 Python 或 Git。此版本未签名，请先核对发布者和 SHA256。
 3. 阅读 desktop/MODEL-LICENSE.txt。双击 VoxTrace.exe，同意许可后开始配置。首次需要访问 PyPI、download.pytorch.org、Hugging Face 及其文件服务。准备完毕会自动打开工作台。下载速度取决于网络。
 4. 已有对应模型时可先将完整模型目录放入 breeze-tts/checkpoints/Breeze-TTS-2，确保 config.json 和 audio_tokenizer 直接在此目录下。固定模型版本为 3e28c5151381a722f1d8661b4118c298caa77aa4。模型页面 https://huggingface.co/BreezeBlue/Breeze-TTS-2

@@ -1,263 +1,97 @@
-# 声迹 VoxTrace · 非官方 Windows 桌面版
+# 声迹 · VoxTrace
 
-[桌面版使用、构建和授权说明](WINDOWS.md) · 基于 Breeze TTS 2 的中文语音工作台。程序源码采用 Apache-2.0，模型与本地输出受单独的研究和非商业许可约束。发行包不含权重。
+Windows 本地语音工作台。输入一段文字，试出合适的声音，把它保存成角色。制作多人对话时，可以给每句指定角色、语气和停顿，单独重录其中一句，再合并成完整的 WAV。
 
-## Windows 正式版
+**[下载 Windows x64 正式版](https://github.com/Yeeexiu/VoxTrace/releases/latest/download/VoxTrace-Windows-x64.zip)** · [更新日志和校验文件](https://github.com/Yeeexiu/VoxTrace/releases/latest) · [安装与源码构建](WINDOWS.md) · [台词示例](台词导入示例.txt)
 
-[下载 Windows x64 正式版](https://github.com/Yeeexiu/VoxTrace/releases/latest) · [所有版本](https://github.com/Yeeexiu/VoxTrace/releases)
+> 需要支持 CUDA 的 NVIDIA 显卡。首次启动联网下载模型和运行库，之后在本机生成语音。模型及本地生成内容仅限研究和非商业用途。
 
-- 单人配音支持文字描述、参考录音和多版本试听。角色库支持收藏和导入导出。
-- 对话支持逐句分配角色、重生成、调整停顿和合并下载 WAV。
-- 工作台提供中英文界面、生成记录、配置复用和批量推理。
+![声迹单人配音工作台，左侧输入文案和声音描述，右侧查看生成记录](docs/images/studio.png)
 
-请解压完整的 VoxTrace-Windows-x64.zip 后运行 VoxTrace.exe。首次启动需要联网下载依赖和模型。建议使用至少 12 GB 显存的 NVIDIA 显卡，预留 25 GB 磁盘空间。正式版未签名。使用他人声音前请先取得授权。
+*以下截图来自 v1.1.0 桌面界面，使用内置角色和示例数据。*
 
-## 以下为上游项目说明
+## 第一次使用
 
-<div align="center">
-  <a href="https://breezeblue.ai/"><img src="assets/breezeblue-logo.png" alt="BreezeBlue" width="35%"></a>
-  <br><br>
-  <a href="https://huggingface.co/BreezeBlue/breeze-tts-2"><img src="https://img.shields.io/badge/Hugging%20Face-breeze--tts--2-FFD21E" alt="Hugging Face"></a>
-  <a href="https://breezeblue.ai/breeze-tts-2"><img src="https://img.shields.io/badge/Blog-Breeze%20TTS%202-2563EB" alt="Blog"></a>
-  <a href="https://breezeblue.ai/"><img src="https://img.shields.io/badge/Website-BreezeBlue-0EA5E9" alt="Website"></a>
-  <a href="https://discord.com/invite/6H7AgPe9pA"><img src="https://img.shields.io/badge/Discord-Join%20us-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
-  <a href="https://x.com/BreezeBlueX"><img src="https://img.shields.io/badge/X-Follow%20BreezeBlue-000000?logo=x&logoColor=white" alt="X"></a>
-</div>
+1. 下载并完整解压 **VoxTrace-Windows-x64.zip** 到有写入权限的目录，例如 `D:\VoxTrace`。请保留文件夹结构，无需安装 Python 或 Git。
+2. 双击 **VoxTrace.exe**，阅读并同意模型许可后，等待运行库和模型下载完成。首次安装需要访问 PyPI、PyTorch 下载站和 Hugging Face。
+3. 在「单人配音」输入文案，选择「使用角色」，挑一个内置声音，点击「生成语音」。
+4. 在左下角「本次生成」试听或下载 WAV。以后可在右侧「生成记录」找回音频、复制文案或复用配置。
 
-> [!IMPORTANT]
-> Source code is licensed under Apache 2.0. Breeze TTS 2 model weights, derivative models, and self-hosted outputs are for research and non-commercial use only. See [License](#license-and-responsible-use).
+## 显卡与磁盘空间
 
-## 📰 News
+适用于 **Windows 10 / 11 x64**，需要支持 CUDA 12.8 的 NVIDIA 驱动。桌面窗口使用 .NET Framework 4.8 和 [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)，运行库还需要 [VC++ x64](https://aka.ms/vs/17/release/vc_redist.x64.exe)。
 
-- **[2026.08.25]** 🎉 We release [Breeze TTS 2](https://huggingface.co/BreezeBlue/breeze-tts-2) model weights and the [PyTorch inference code](https://github.com/breezeblue-ai/breeze-tts).
-- **[2026.08.07]** 🔥 We release the TTS benchmark suite for [voice design](https://github.com/breezeblue-ai/tts-voice-design-benchmark), [voice direction](https://github.com/breezeblue-ai/TTS-Voice-Direction-Benchmark), and [latency evaluation](https://github.com/breezeblue-ai/TTS-Latency-Benchmark).
+| 项目 | 参考数值 | 如何理解 |
+| --- | ---: | --- |
+| 单条常规推理显存 | 约 7.7 GiB | 来自上游的常规推理数据。桌面显示、其他应用、长文本和批量生成都会影响可用余量。 |
+| 推荐显卡容量 | 12 GB | 上游推荐配置。声迹会检查 CUDA 是否可用，没有设置 12 GB 容量门槛。8 GB 显卡余量很小，无法保证稳定运行。 |
+| 模型文件 | 7.16 GiB | 开发机模型目录实测，约合 7.68 GB。发行 ZIP 不含模型权重。 |
+| Python 环境与依赖 | 5.13 GiB | 开发机虚拟环境实测，包含约 4.24 GiB 的 PyTorch。发行版安装结果可能不同。 |
+| 上述两项目录合计 | **12.29 GiB** | 约合 **13.2 GB**。不包含安装临时文件、用户角色和生成音频。 |
 
-## 📖 Introduction
+**安装前还要考虑临时空间。** 首次下载和解压依赖会暂时占用更多磁盘，系统临时目录也需要空余空间。尚未实测安装峰值，25 GB 并非固定要求。表格中的 GB 按十进制、GiB 按二进制计算。
 
-Breeze TTS 2 is an open-weight text-to-speech model built for real-time interaction. It ranks #1 among open-weight models on the Artificial Analysis TTS leaderboard, while outperforming frontier proprietary systems. Its open-ended natural-language instruction-following capability supports reference-free voice design and reference-guided voice direction, while ultra-low-latency streaming enables responsive, expressive interaction.
+显存紧张时，可在生成按钮旁选择「节省显存」，先用短句逐条生成。若启动失败，可检查 `desktop/backend.log`，或查看[安装说明](WINDOWS.md)。
 
-<div align="center">
-  <img src="assets/tts-elo-leaderboard.svg" alt="Text-to-speech models ranked by Artificial Analysis Elo score" width="100%">
-</div>
+## 单人配音与声音设计
 
-## ✨ Highlights
+- **自定义声音**：用文字描述想要的音色、语速、语气和场景，也可以选择已获授权的参考录音，填写对应原文。
+- **使用角色**：直接调用角色的参考录音和原文。「查看」可试听并核对音色描述，主界面不必反复选文件。
+- **对比多个版本**：一次生成 1–10 条。引导强度影响模型对描述的遵循程度。随机种子用于尝试不同读法，数字大小不代表音高或质量。
+- **保存满意的声音**：在生成记录中展开某个版本，点击「保存为音色角色」并命名，下次即可直接选用。
 
-- 🎙️ **Voice Clone** — Uses reference audio with its exact transcript to preserve timbre, rhythm, emotion, and style.
-- 🎨 **Voice Design** — Creates a distinctive voice from a natural-language description, without reference audio.
-- 🎛️ **Voice Direction** — Clones a voice from reference audio while steering tone, emotion, pace, and delivery.
-- 🎭 **Vocal Events** — Adds expressive inline events directly in the text: use parentheses in English, such as `(laugh)`, `(cough)`, `(clears throat)`, and `(sigh)`; use square brackets in Chinese, such as `[笑]`, `[咳嗽]`, `[清嗓子]`, and `[叹气]`.
-- ⚡ **Ultra-Low Latency** — Achieves under 40 ms time to first audio (TTFA) with the warmed-up fast path on an NVIDIA H100.
-- 🌊 **Real-Time Streaming** — Reaches a 0.32 real-time factor (RTF), generating audio at approximately 3.1× real time with the warmed-up fast path on an NVIDIA H100.
-- 💾 **GPU-Efficient** — Eager inference uses approximately 7.7 GiB of GPU memory; a 12 GB GPU is the minimum recommended configuration.
-- 🌏 **Bilingual Support** — Generates natural English and Chinese speech with a single model.
+## 多人对话与逐句调整
 
-## 🚀 Quick Start
+![对话模式，每句分别选择音色、填写补充描述和设置句后停顿](docs/images/dialogue.png)
 
-### Requirements
+| 想做什么 | 操作 |
+| --- | --- |
+| 让多个角色轮流说话 | 添加台词，逐句指定角色。可上移、下移或删除，单人和对话分别显示本次生成结果。 |
+| 只改一句的表演 | 在「本句补充描述」自由填写要求，例如“压低声音，最后几个字慢一点”。生成时叠加在角色描述上，不改写角色。 |
+| 调整节奏 | 全局「句间停顿」作为默认值。「句后停顿」优先，支持直接输入或每次调整 0.10 秒，保留两位小数。填 0 不额外插入静音，清空恢复全局值。最后一句没有此项。 |
+| 重录一句 | 点击该行「生成此句」或「重生成」，其他句子的音频可以保留。 |
+| 输出整段 | 各句生成完成后点击「合并试听」，下载完整 WAV。只改停顿时重新合并即可。 |
 
-- Linux and Python 3.10 or newer
-- A CUDA-capable NVIDIA GPU
-- GPU memory: approximately 7.7 GiB for eager inference or 14.4 GiB with `--fast-all`; use a 12 GB GPU for eager or a 24 GB GPU for the fast path
-- The Breeze TTS 2 checkpoint
+### 从剧本批量导入
 
-### Installation
+在「对话模式」点击「批量导入」，粘贴文本或打开 UTF-8 编码的 TXT 文件（最大 1 MB）。**每行一句，格式为 `说话人[本句描述]：台词`**。方括号和描述可以一起省略。
 
-Download the inference code:
-
-```bash
-git clone https://github.com/breezeblue-ai/breeze-tts.git
-cd breeze-tts
+```text
+旁白：列车缓缓进站。
+小雨[先是惊讶，随后压低声音]：你怎么来了？
+阿哲[带着笑意]：来接你呀！
+小雨[轻声]：谢谢你。
 ```
 
-Install the dependencies:
+![批量导入台词，左侧输入剧本，右侧分配音色并核对导入预览](docs/images/import.png)
 
-```bash
-python -m pip install -r requirements.txt
-```
+1. **自定义说话人。** 可用人名、旁白、店员或 A、B、C 等代号，人数不限于两位。同一个人连续说话也要逐行写名字。空行会跳过。
+2. **分配音色。** 同名台词只需选择一次音色，也可以让不同说话人共用一个角色。中英文冒号均可，只有台词正文会被朗读，时间如 8:30 会保留。
+3. **预览并导入。** 选择追加到末尾或替换当前草稿，导入后最多 100 句。确认导入不会自动开始生成。悬停在标题旁的 ⓘ 可查看对应说明。
 
-All required model components are included in the Breeze TTS 2 checkpoint.
+## 音色角色库
 
-For the tested CUDA environment, build the included Docker image:
+![角色管理窗口，展示内置音色、声音描述、参考原文和波形播放器](docs/images/voices.png)
 
-```bash
-bash docker/build.sh
-```
+内置六个标注男女声的角色，涵盖知识讲解、活力分享、纪录旁白、资讯播报、日常对话和睡前故事。
 
-The default image targets H100/Hopper (sm90). For A100:
+- 试听参考录音，查看原文和音色描述，收藏、重命名或删除角色。
+- 从 WAV 录音或角色 ZIP 包导入，单独导出一个角色，或导出全部角色迁移到另一台电脑。
+- 角色保存在本地文件夹中，可从「角色管理」直接打开。分享角色包前请确认拥有录音和声音的使用授权。
 
-```bash
-FLASH_ATTN_CUDA_ARCHS=80 bash docker/build.sh
-```
+## 生成记录与音频管理
 
-### 🎙️ Voice Clone
+- 同一次生成的版本合并展示。首次默认筛选今天，之后记住上次的时间范围。可按文案、描述或种子搜索。
+- 展开「文案与参数」可**复制文案**。对话会按批量导入格式复制整组台词，保留说话人和逐句描述。若要继续调整已有作品，可直接复用配置。
+- 波形播放器支持拖动进度、调整倍速和音量。可下载单条 WAV、多选打包下载 ZIP、删除记录或打开输出文件夹。
 
-Clone a speaker from clean reference audio and its exact transcript.
+## 运行与桌面设置
 
-#### English
+- **生成策略**：自动模式参考可用显存和句长；节省显存模式逐条生成；批量优先每批最多 4 条，批次内共用起始种子。短句批量处理未必更快。
+- **界面**：中英文切换，默认、深灰和浅色三种主题，五档字号。窗口可拉伸并记住尺寸，背景丝线随播放音频变化。
+- **通知和托盘**：桌面通知与完成提示音可分别开关。双击托盘图标显示主窗口，右键可设置关闭时退出或最小化到托盘。
+- **更新与备份**：在「关于」或托盘菜单检查正式版更新。升级前退出程序并备份 `outputs`，其中包含生成记录和角色。偏好设置保存在 `%LOCALAPPDATA%\VoxTraceStudio`。本地 API 调试文档可从「关于」打开。
 
-```bash
-python infer.py ../breeze-tts-2 \
-  --ref-audio reference_en.wav \
-  --ref-text "This is the exact transcript of the English reference audio." \
-  --text "(sigh) It is good to hear your voice again after all this time." \
-  --output outputs/voice_clone_en.wav
-```
+## 许可与致谢
 
-#### Chinese
-
-```bash
-python infer.py ../breeze-tts-2 \
-  --ref-audio reference_zh.wav \
-  --ref-text "这是中文参考音频的准确文字稿。" \
-  --text "[叹气] 没想到过了这么久，你还记得我的声音。" \
-  --output outputs/voice_clone_zh.wav
-```
-
-Reference audio should contain clean, non-looping speech with minimal background
-noise. `--ref-text` should match the complete spoken content of the reference
-audio; if speech is repeated in the audio, include those repetitions in the
-transcript. Voice Clone does not use an instruction. Adding `--instruction`
-selects Voice Direction instead.
-
-### 🎨 Voice Design
-
-Create a voice from a natural-language description without reference audio. Match the instruction language to the target text. Use `--cfg-scale 4` to strengthen instruction-following.
-
-#### English
-
-```bash
-python infer.py ../breeze-tts-2 \
-  --text "(sigh) Welcome aboard. Your journey begins now." \
-  --instruction "A warm, thoughtful young woman with a clear voice and a calm, reflective delivery." \
-  --cfg-scale 4 \
-  --output outputs/voice_design_en.wav
-```
-
-#### Chinese
-
-```bash
-python infer.py ../breeze-tts-2 \
-  --text "[笑] 欢迎来到今晚的故事时间，让我们一起开始吧。" \
-  --instruction "一位温柔自信的年轻女性，声音清晰，语气亲切，表达轻快而富有感染力。" \
-  --cfg-scale 4 \
-  --output outputs/voice_design_zh.wav
-```
-
-### 🎛️ Voice Direction
-
-Keep the identity of a reference speaker while directing tone, emotion, pace, and delivery. Use `--cfg-scale 4` to strengthen instruction-following.
-
-```bash
-python infer.py ../breeze-tts-2 \
-  --ref-audio reference.wav \
-  --ref-text "This is the exact transcript of the reference audio." \
-  --text "(clears throat) We need to discuss what happened last night." \
-  --instruction "Speak slowly with a restrained, serious tone." \
-  --cfg-scale 4 \
-  --output outputs/voice_direction.wav
-```
-
-### 🌐 Streaming API
-
-Start the single-concurrency streaming API. It uses the same PyTorch runtime and eager execution by default:
-
-```bash
-python -m breeze_infer.api ../breeze-tts-2 --host 0.0.0.0 --port 7860
-```
-
-Send a Voice Direction request with reference audio and CFG 4:
-
-```bash
-curl -X POST http://127.0.0.1:7860/v1/audio/speech \
-  -F "cfg_scale=4" \
-  -F "ref_audio=@reference.wav" \
-  -F "ref_text=This is the exact transcript of the reference audio." \
-  -F "text=(clears throat) We need to discuss what happened last night." \
-  -F "instruction=Speak slowly with a restrained, serious tone." \
-  -F "seed=42" \
-  --output voice_direction.pcm
-```
-
-The response is streaming mono 24 kHz signed 16-bit little-endian PCM. Start the API with `--fast-all` to enable the fast path.
-
-The model argument is either a local checkpoint directory or a Hugging Face repo id. Repo ids are downloaded into the standard Hugging Face cache; pass `--revision` to pin a branch, tag, or commit (ignored for local directories):
-
-```bash
-python -m breeze_infer.api BreezeBlue/breeze-tts-2 --revision main --host 0.0.0.0 --port 7860
-```
-
-### 📦 Batch API
-
-For offline synthesis, send many texts in one request. Decoding one sequence at a time is memory-bandwidth bound, so a batch finishes much faster than the same texts sent one by one:
-
-```bash
-curl -X POST http://127.0.0.1:7860/v1/audio/speech/batch \
-  -F 'texts=["The first sentence.", "The second sentence."]' \
-  -F "instruction=A calm, clear narrator." \
-  -F "cfg_scale=4" \
-  -F "seed=42" \
-  -F "max_new_tokens=600" \
-  --dump-header headers.txt \
-  --output batch.pcm
-```
-
-`texts` is a JSON array of up to 128 non-empty strings. `instruction`, `cfg_scale`, `ref_audio` with `ref_text`, and `seed` behave as in `/v1/audio/speech` and apply to every text. `max_new_tokens` is clamped to the server limit of 1500.
-
-Batch inference is opt-in: its GPU memory grows with batch size and sequence length, so start with a small batch and increase it to fit your GPU. The 7.7 GiB / 12 GB recommendation above describes single-request eager inference, not a 128-text batch. Batch support keeps its backup weights on CPU and does not add GPU allocations to single-request inference.
-
-Batches use eager text encoding and backbone generation; CFG batches (`cfg_scale != 1`) accelerate depth decoding with CUDA Graphs. A graph is captured lazily for the active batch-size bucket and reused; switching buckets replaces it rather than retaining all sizes. The first request in a bucket includes capture overhead. Plain cloning with `cfg_scale=1` does not create a batch graph. Batch graph memory is allocated only after requesting CFG batch synthesis and remains cached for reuse.
-
-Batches share the single inference slot with streaming requests; a request made while another is running returns `409`.
-
-The response body is the mono 24 kHz s16le PCM of every segment concatenated in request order. `X-Segment-Bytes` lists each segment's byte length, comma separated, so the body can be split back into segments.
-
-`GET /v1/model` reports the loaded checkpoint and the server limits:
-
-```json
-{"frame_rate": 12.5, "model_digest": "<sha256>", "max_new_tokens": 1500, "max_batch_texts": 128}
-```
-
-`frame_rate` is the codec frame rate (tokens per second of audio), useful for sizing `max_new_tokens`. `model_digest` is a SHA-256 over the checkpoint config, safetensors index (if present), and all referenced model weight files. It is computed once at startup using bounded-memory reads, distinguishes changed weights, and is independent of the checkpoint directory.
-
-### Direct model generation
-
-When calling `model.generate()` with inputs from `prepare_inputs()`, pass the bundled `audio_tokenizer` returned by `load_runtime()` to decode audio:
-
-```python
-audio = model.generate(
-    **inputs,
-    output_audio=True,
-    audio_tokenizer=audio_tokenizer,
-    repetition_penalty=1.1,
-)
-```
-
-`repetition_penalty` can also be set in `GenerationConfig`; it penalizes generated first-codebook audio tokens, not the text prompt. An explicit `GeneratedTokenRepetitionPenaltyLogitsProcessor` remains supported. If both forms enable a penalty, equal values are applied once; conflicting values raise an error.
-
-`output_audio=True` requires `audio_tokenizer`; omitting it raises an error before sampling. Use `output_audio=False` to obtain codec tokens without a decoder. Hugging Face generation options are not all compatible with Breeze's mixed text/audio history: `no_repeat_ngram_size` and `encoder_no_repeat_ngram_size` are unsupported and must remain `0`. Repetition penalty discourages repeated audio tokens; it does not guarantee that spoken phrases never repeat.
-
-### ⚡ Fast Inference Options
-
-Both the CLI and API use eager streaming by default and skip graph warmup. Pass `--fast-all` to enable the best configuration for every inference stage when the additional cold-start time is acceptable. Each stage can also be controlled independently:
-
-| Stage | Fast parameter | Disabled | Enabled |
-| --- | --- | --- | --- |
-| Text encoder | `--[no-]fast-text-encoder` | Native eager forward | Static CUDA Graph selected by CFG shape and text-length bucket |
-| Backbone prefill | `--[no-]fast-backbone-prefill` | Native eager prefill | CUDA Graph selected by CFG shape and prompt-length bucket |
-| Backbone decode | `--[no-]fast-backbone-decode` | Native eager token step | StaticCache-backed graph selected by CFG shape |
-| Depth decoder | `--[no-]fast-depth-decoder` | Native eager depth loop | Full-graph compilation with CFG-shape CUDA Graphs |
-| Codec | `--[no-]fast-codec` | Eager streaming decode | Single-request streaming CUDA Graph with one-frame chunks |
-
-Individual stage flags are intended for profiling and debugging.
-
-
-## License and Responsible Use
-
-The source code is licensed under the [Apache License, Version 2.0](https://github.com/breezeblue-ai/breeze-tts/blob/main/LICENSE). The audio tokenizer is based on [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) by the Alibaba Qwen Team and is licensed under the Apache License, Version 2.0. Model weights, checkpoints, adapters, derivative models, and self-hosted outputs are governed separately by the [BreezeBlue Research and Non-Commercial License](https://huggingface.co/BreezeBlue/Breeze-TTS-2/blob/main/LICENSE). The Apache License does not grant rights to use the model commercially.
-
-If you have an active paid subscription, outputs you generate through BreezeBlue's hosted platform or API at [breezeblue.ai](https://breezeblue.ai/) can be used commercially, subject to our [Terms of Service](https://breezeblue.ai/legal/terms). A paid subscription does not grant commercial rights to the open-weight model or self-hosted outputs.
-
-You are responsible for complying with applicable laws and obtaining all necessary rights and consents for inputs, reference audio, voices, and outputs. Unauthorized voice cloning, impersonation, fraud, and other unlawful or harmful uses are prohibited.
-
-The code and Model Materials are provided "AS IS," without warranties or liability to the maximum extent permitted by law. Third-party components remain subject to their respective licenses.
-
+声迹是基于 [Breeze TTS 2](https://github.com/breezeblue-ai/breeze-tts) 的非官方桌面应用。源码遵循 [Apache-2.0](LICENSE)，保留[原作者声明](NOTICE)。模型和生成内容适用单独的[模型许可](desktop/MODEL-LICENSE.txt)，商业用途须另获书面授权。请勿冒用他人声音或用于欺诈。
