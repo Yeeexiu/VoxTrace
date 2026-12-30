@@ -1,11 +1,11 @@
-# 声迹 VoxTrace · Windows x64 预览版
+# 声迹 VoxTrace · Windows x64 正式版
 
 基于 [Breeze TTS 2](https://github.com/breezeblue-ai/breeze-tts) 的非官方中文桌面工作台。支持声音设计、参考录音、角色库、多版本生成、历史配置和实时音频可视化。
 
 ## 从压缩包启动
 
 1. 使用 Windows 10/11 x64 和支持 CUDA 12.8 的 NVIDIA 显卡及驱动。按上游要求准备至少 12 GB 显存。预留至少 25 GB 可用空间，系统临时目录也需有足够空间。
-2. 将整个 ZIP 解压到可写的短路径，例如 D:\VoxTrace。不要单独移动 EXE。需要 .NET Framework 4.8、[WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) 和 [VC++ x64 运行库](https://aka.ms/vs/17/release/vc_redist.x64.exe)。无需预装 Python 或 Git。预览版未签名，请先核对发布者和 SHA256。
+2. 将整个 ZIP 解压到可写的短路径，例如 D:\VoxTrace。不要单独移动 EXE。需要 .NET Framework 4.8、[WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) 和 [VC++ x64 运行库](https://aka.ms/vs/17/release/vc_redist.x64.exe)。无需预装 Python 或 Git。正式版未签名，请先核对发布者和 SHA256。
 3. 阅读 desktop/MODEL-LICENSE.txt。双击 VoxTrace.exe，同意许可后开始配置。首次需要访问 PyPI、download.pytorch.org、Hugging Face 及其文件服务。准备完毕会自动打开工作台。下载速度取决于网络。
 4. 已有对应模型时可先将完整模型目录放入 breeze-tts/checkpoints/Breeze-TTS-2，确保 config.json 和 audio_tokenizer 直接在此目录下。固定模型版本为 3e28c5151381a722f1d8661b4118c298caa77aa4。模型页面 https://huggingface.co/BreezeBlue/Breeze-TTS-2
 5. 记录和角色存放在 outputs，偏好设置保存在当前用户的 LocalAppData/VoxTraceStudio。升级前备份 outputs。不要将使用过的目录直接分享。服务仅监听本机 127.0.0.1 的 17860 端口。生成或下载时请勿关闭窗口。
@@ -43,4 +43,4 @@ Windows x64 上安装 Python 3.12 和 pip，使用系统 .NET Framework 4.x 编�
 
 ## 托盘与通知
 
-双击系统托盘图标显示主界面。右键打开菜单，选择点击关闭键时退出或最小化到托盘，默认退出。桌面版通过 Windows 托盘发送完成通知，系统通知设置和勿扰模式可能影响显示。官方构建的托盘菜单可手动检查 GitHub Releases，包含预览版。发现新版后可打开下载页面，不会自动覆盖本地文件。
+双击系统托盘图标显示主界面。右键打开菜单，选择点击关闭键时退出或最小化到托盘，默认退出。桌面版通过 Windows 托盘发送完成通知，系统通知设置和勿扰模式可能影响显示。官方构建的托盘菜单可手动检查 GitHub Releases，仅提示正式版更新。发现新版后可打开下载页面，不会自动覆盖本地文件。

@@ -9,8 +9,8 @@ using System.Net.Http;
 using System.Runtime.InteropServices;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
-[assembly:System.Reflection.AssemblyInformationalVersion("0.1.0-preview.1")]
-[assembly:System.Reflection.AssemblyFileVersion("0.1.0.1")]
+[assembly:System.Reflection.AssemblyInformationalVersion("1.0.0")]
+[assembly:System.Reflection.AssemblyFileVersion("1.0.0.0")]
 class Studio:Form {
  const string url="http://127.0.0.1:17860/";
  static string root=AppDomain.CurrentDomain.BaseDirectory;
@@ -63,7 +63,7 @@ class Studio:Form {
     string json=await http.GetStringAsync("https://api.github.com/repos/"+Project+"/releases?per_page=100");
     var rows=new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<System.Collections.Generic.Dictionary<string,object>[]>(json);
     foreach(var row in rows){
-     if((bool)row["draft"])continue;
+     if((bool)row["draft"]||(bool)row["prerelease"])continue;
      string tag=row["tag_name"] as string;
      var v=ReleaseVersion(tag);
      if(v!=null&&(best==null||v>best)){best=v;newest=tag;}
@@ -114,7 +114,7 @@ class Studio:Form {
    ShowStudio();
    if(web.CoreWebView2!=null && web.Source!=null && web.Source.AbsoluteUri==url)
     await web.ExecuteScriptAsync("document.getElementById('aboutOpen')?.click()");
-   else MessageBox.Show(this,"声迹 VoxTrace · 0.1.0-preview.1\n基于 Breeze TTS 2 的本地语音工作台。","关于声迹");
+   else MessageBox.Show(this,"声迹 VoxTrace · 1.0.0\n基于 Breeze TTS 2 的本地语音工作台。","关于声迹");
   });
   menu.Items.Add("退出",null,(s,e)=>{quitRequested=true;Close();});
   tray=new NotifyIcon{Icon=Icon,ContextMenuStrip=menu,Text="声迹 · VoxTrace",Visible=true};
