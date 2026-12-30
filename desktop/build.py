@@ -46,7 +46,7 @@ for f in ['lib/net462/Microsoft.Web.WebView2.Core.dll','lib/net462/Microsoft.Web
 for f in ['server.py','windows.txt','MODEL-LICENSE.txt']:
     shutil.copy(desktop/f,app)
 shutil.copy(desktop/'VoxTrace.exe.config',root/'VoxTrace.exe.config')
-for f in ['LICENSE','NOTICE','WINDOWS.md']:
+for f in ['LICENSE','NOTICE','WINDOWS.md','台词导入示例.txt']:
     shutil.copy(src/f,root)
 for folder in ['breeze_infer','models','configs']:
     for f in (src/folder).rglob('*'):
@@ -65,7 +65,7 @@ if re.fullmatch(r'[a-zA-Z0-9-]+/[a-zA-Z0-9_][a-zA-Z0-9_.-]*',repo) and repo.lowe
     page=html.read_text(encoding='utf-8')
     (app/'repository.txt').write_text(repo,encoding='ascii')
     link=f'https://github.com/{repo}'
-    page=page.replace('<div class="terms">',f'<p>项目主页<br><a href="{link}" target="_blank" rel="noopener" style="overflow-wrap:anywhere">{link}</a></p><div class="terms">',1)
+    page=page.replace('https://github.com/Yeeexiu/VoxTrace',link).replace('GitHub · Yeeexiu/VoxTrace',f'GitHub · {repo}')
     html.write_text(page,encoding='utf-8')
 elif os.getenv('GITHUB_EVENT_NAME')=='release':
     raise ValueError('Missing VoxTrace GitHub project address')

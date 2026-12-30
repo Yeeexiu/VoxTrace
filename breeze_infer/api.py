@@ -186,6 +186,17 @@ class _InferenceStreamingResponse(StreamingResponse):
                 await run_in_threadpool(self._close)
 
 
+def _studio_wav(pcm: bytes, rate: int) -> tuple[bytes, int]:
+    """Allow the playback device to wake up before the first phoneme."""
+    lead = round(rate * 0.16) if pcm else 0
+    output = io.BytesIO()
+    with wave.open(output, "wb") as wav:
+        wav.setparams((1, 2, rate, 0, "NONE", "NONE"))
+        wav.writeframesraw(bytes(lead * 2))
+        wav.writeframes(pcm)
+    return output.getvalue(), lead
+
+
 def _pcm16(audio: np.ndarray) -> bytes:
     audio = np.asarray(audio, dtype=np.float32)
     audio = np.clip(audio, -1.0, 1.0)
@@ -453,7 +464,15 @@ def recording(name: str):
     path = ASSETS / name
     if path.name != name or path.suffix.lower() != ".wav" or path.resolve().parent != ASSETS.resolve() or not path.is_file():
         raise HTTPException(404)
-    return FileResponse(path, media_type="audio/wav")
+    # Only remove a known, app-added prefix when joining or saving a voice.
+    try:
+        meta = json.loads(path.with_suffix(".json").read_text(encoding="utf8"))
+        lead = meta.get("lead_frames", 0) if isinstance(meta, dict) else 0
+    except (OSError, ValueError):
+        lead = 0
+    if not isinstance(lead, int) or not 0 <= lead <= 48000:
+        lead = 0
+    return FileResponse(path, media_type="audio/wav", headers={"X-Lead-Frames": str(lead)})
 
 
 @app.post("/open-folder")
@@ -481,6 +500,12 @@ def model_info() -> JSONResponse:
     if _settings is None:
         raise HTTPException(status_code=503, detail="API settings are not initialized.")
     return JSONResponse(_settings.model_info)
+
+
+def line_direction(base, note):
+    """Apply a temporary delivery direction without changing the saved voice."""
+    base = (base or "").strip()
+    return f"{base}\n本句朗读要求：{note}" if base and note else note
 
 
 @app.post("/v1/audio/speech")
@@ -538,7 +563,7 @@ async def speech(
             "speaker": "S0",
         }
         if instruction:
-            request["instruction"] = instruction
+            request["instruction"] = line_direction(role_instruction, instruction) if dialogue else instruction
         if reference_path is not None:
             request["ref_audio_path"] = str(reference_path)
             request["ref_text"] = ref_text
@@ -578,25 +603,18 @@ async def speech(
                     yield pcm
 
     if response_format != "pcm":
-        def generate_wav() -> bytes:
+        def generate_wav() -> tuple[bytes, int]:
             try:
-                pcm_data = b"".join(body())
-                output = io.BytesIO()
-                with wave.open(output, "wb") as wav:
-                    wav.setnchannels(1)
-                    wav.setsampwidth(2)
-                    wav.setframerate(app.state.runtime.sample_rate)
-                    wav.writeframes(pcm_data)
-                return output.getvalue()
+                return _studio_wav(b"".join(body()), app.state.runtime.sample_rate)
             finally:
                 cleanup()
 
-        wav_data = await run_in_threadpool(generate_wav)
+        wav_data, lead = await run_in_threadpool(generate_wav)
         filename = ""
         archived = "yes"
         try:
-            filename = await run_in_threadpool(archive_audio, wav_data, dict(
-                text=text, instruction=instruction, seed=seed, cfg_scale=cfg_scale,
+            filename = await run_in_threadpool(archive_audio, wav_data, dict(lead_frames=lead,
+                text=text, emotion=instruction if dialogue else "", instruction=None if dialogue else instruction, seed=seed, cfg_scale=cfg_scale,
                 role_instruction=role_instruction if has_reference else "",
                 dialogue=dialogue, trial_name=trial_name[:128] if has_reference else "",
                 batch_id=batch_id or uuid.uuid4().hex, count=batch_count, index=batch_index,
@@ -679,6 +697,8 @@ def _generate_batch_pcm(
             request["ref_text"] = ref_text
         if speakers:
             path, role = speakers[index]
+            if instruction:
+                request["instruction"] = line_direction(role.get("instruction"), instruction)
             request.update(ref_audio_path=str(path), ref_text=role["text"])
         requests.append(request)
     template_name = select_template_name(requests[0])
@@ -747,12 +767,9 @@ def archive_batch(segments, texts, speakers, reference, ref_text, instruction,
         if speakers:
             path, role = speakers[i]
             audio, name, mime = path.read_bytes(), path.parent.name + ".wav", "audio/wav"
-        out = io.BytesIO()
-        with wave.open(out, "wb") as wav:
-            wav.setparams((1, 2, app.state.runtime.sample_rate, 0, "NONE", "NONE"))
-            wav.writeframes(pcm)
-        names.append(archive_audio(out.getvalue(), dict(
-            text=text, instruction=instruction, seed=seed, cfg_scale=cfg_scale,
+        wav_data, lead = _studio_wav(pcm, app.state.runtime.sample_rate)
+        names.append(archive_audio(wav_data, dict(lead_frames=lead,
+            text=text, emotion=instruction if dialogue else "", instruction=None if dialogue else instruction, seed=seed, cfg_scale=cfg_scale,
             role_instruction=role.get("instruction", ""), dialogue=dialogue,
             trial_name=role.get("name", "") if dialogue else "",
             batch_id=batch_id, count=total, index=offset+i, batch_seed=True,
@@ -806,7 +823,7 @@ async def speech_batch(
             if speaker_ids:
                 from breeze_infer.voices import path_for
                 ids = speaker_ids.split(",")
-                if len(ids) != len(parsed_texts) or ref_audio or instruction:
+                if len(ids) != len(parsed_texts) or ref_audio or (instruction and not dialogue):
                     raise HTTPException(400, "Invalid speaker list")
                 for key in ids:
                     folder = path_for(key)

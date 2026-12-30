@@ -4,7 +4,7 @@
 
 ## Windows 正式版
 
-[下载 Windows x64 正式版](https://github.com/Yeeexiu/VoxTrace/releases/tag/v1.0.0) · [所有版本](https://github.com/Yeeexiu/VoxTrace/releases)
+[下载 Windows x64 正式版](https://github.com/Yeeexiu/VoxTrace/releases/latest) · [所有版本](https://github.com/Yeeexiu/VoxTrace/releases)
 
 - 单人配音支持文字描述、参考录音和多版本试听。角色库支持收藏和导入导出。
 - 对话支持逐句分配角色、重生成、调整停顿和合并下载 WAV。

@@ -441,9 +441,11 @@ html:lang(en) .voiceModes button{width:auto;flex:1;white-space:nowrap}
 html:lang(en) .pick-period{min-width:132px}
 html:lang(en) .pick-mode{min-width:154px}
 html:lang(en) #library>.line,html:lang(en) .voiceLine,html:lang(en) .actions{flex-wrap:wrap;gap:8px}
-#studioTabs{display:flex;gap:20px;margin:0 0 16px;border-bottom:1px solid var(--line)}
-#studioTabs button{background:none;border:0;padding:6px 2px 11px;border-radius:0;color:var(--muted);box-shadow:none;border-bottom:2px solid transparent}
-#studioTabs button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+#studioTabs{position:relative;display:flex;gap:20px;margin:0 0 16px;border-bottom:1px solid var(--line)}
+#studioTabs button{transition:color .2s ease;background:none;border:0;padding:6px 2px 11px;border-radius:0;color:var(--muted);box-shadow:none;border-bottom:2px solid transparent}
+#studioTabs button[aria-pressed=true]{color:var(--accent)}
+#modeInk{position:absolute;left:0;bottom:-1px;pointer-events:none;height:2px;border-radius:2px;background:var(--accent);transform-origin:left}
+@media(prefers-reduced-motion:reduce){#studioTabs button{transition:none}}
 #form.talking :is(.manuscript,#refPanel,#descriptionArea,.params>div:first-child,.params>div:last-child){display:none!important}
 #form:not(.talking) .gapControl{display:none}
 #form.talking .params{grid-template-columns:minmax(0,1fr) minmax(135px,32%);margin-top:20px;column-gap:18px}
@@ -467,8 +469,8 @@ html:lang(en) #library>.line,html:lang(en) .voiceLine,html:lang(en) .actions{fle
 .gapField span{margin:0;color:var(--muted);font-size:.8125rem}
 .gapField{border:1px solid var(--line);border-radius:11px;background:var(--control);overflow:hidden;gap:4px;transition:border-color .2s}
 .gapField:focus-within{border-color:var(--accent)}
-#form #gap{appearance:textfield;flex:1;width:0;min-width:0;text-align:right;font-variant-numeric:tabular-nums;background:none;box-shadow:none;border:0;outline:none;padding:7px 2px;margin:0}
-#gap::-webkit-inner-spin-button,#gap::-webkit-outer-spin-button{appearance:none;margin:0}
+#form #gap,#form .lineGap input{appearance:textfield;flex:1;width:0;min-width:0;text-align:right;font-variant-numeric:tabular-nums;background:none;box-shadow:none;border:0;outline:none;padding:7px 2px;margin:0}
+.gapField input::-webkit-inner-spin-button,.gapField input::-webkit-outer-spin-button{appearance:none;margin:0}
 .gapArrows{display:grid;height:100%;grid-template-rows:1fr 1fr;border-left:1px solid var(--line);margin-left:5px}
 #form .gapArrows button{height:100%;width:36px;min-height:0;display:grid;place-items:center;border:0;border-radius:0;padding:0;background:none;color:var(--accent)}
 #form .gapArrows button:hover{background:var(--soft)}
@@ -478,8 +480,92 @@ html:lang(en) #library>.line,html:lang(en) .voiceLine,html:lang(en) .actions{fle
 #form #submit{margin-left:0}
 :is(#result,#dialogueResult) article{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
 #mix:not(:empty){margin-top:14px}
+#scriptImport{width:min(940px,94vw);max-height:91dvh;overflow:auto;padding:22px}
+#scriptImport .line{flex-wrap:wrap;gap:8px}
+.scriptGrid{display:grid;grid-template-columns:1.2fr 1fr;gap:22px;margin:18px 0;font-size:.88rem}
+.scriptGrid section{min-width:0}
+.scriptGrid label{margin:0}
+#scriptRaw,#scriptSample,#scriptPreview{background:var(--control);border:1px solid var(--line);border-radius:12px;line-height:1.8;padding:10px 13px;color:var(--ink);overflow-wrap:anywhere}
+#scriptRaw{display:block;width:100%;height:clamp(120px,23vh,255px);resize:vertical;margin:9px 0;font:inherit;line-height:1.8;outline:0;transition:border-color .2s}
+#scriptRaw:focus{border-color:var(--accent);box-shadow:none}
+#scriptSample{white-space:pre-wrap;font:inherit;line-height:1.75;margin:8px 0;user-select:text}
+.scriptGrid p{margin:7px 0 0;font-size:.82rem;line-height:1.7;color:var(--muted)}
+#scriptError{white-space:pre-line;color:var(--accent);max-height:86px;overflow:auto;line-height:1.7;margin-bottom:10px}
+#scriptMap,#scriptPreview{overflow:auto;max-height:24vh;margin:10px 0 16px}
+.castHead{font-size:.8rem;color:var(--muted);margin-top:12px}.castHead,#scriptMap>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:center;gap:8px;margin-bottom:6px;overflow-wrap:anywhere}
+#scriptMap .pick{min-width:0;width:100%}
+#scriptPreview>div+div{border-top:1px solid var(--line);padding-top:6px;margin-top:6px}
+#scriptPreview b{font-size:.8rem;color:var(--accent);display:block}
+#scriptImport .scriptFoot{border-top:1px solid var(--line);padding-top:15px}
+.pick-scriptMode{width:auto;min-width:155px}
+#scriptApply{background:var(--accent);color:var(--bg);font-weight:650}
+#scriptApply:disabled{opacity:.45}
+@media(max-width:760px){.scriptGrid{grid-template-columns:1fr}}
+#about .versionTools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}
+#about .versionTools a{color:var(--accent);font-size:.85rem;text-underline-offset:3px}
+#checkVersion{margin-left:auto;color:var(--accent);background:var(--soft)}
+#versionStatus{display:block;color:var(--muted);line-height:1.6}
+#versionStatus:empty{display:none}
+/* The same spectrum keeps its phase through loading and playback. */
+#bootCover,#bootCopy{display:none}
+html.booting,html.entering{overflow:hidden}
+:is(.booting,.entering) #bootCover{display:block;position:fixed;inset:0;background:#0b1123;z-index:4;pointer-events:none}
+:is(.booting,.entering) #bootCopy{display:block;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:90%;text-align:center;z-index:6;color:#edf7ff;pointer-events:none}
+#bootCopy strong{font-size:1.26rem;letter-spacing:.045em;font-weight:600}
+#bootCopy em{font-style:normal;color:#587288;margin:0 18px}
+#bootProgress{font-size:1rem;color:#64e4df}
+#bootDetail{display:block;position:absolute;top:calc(100% + 10px);width:100%;color:#91a6c0}
+#bootProgress:after{content:'…';position:absolute;animation:bootPulse 1.6s ease-in-out infinite}
+@keyframes bootPulse{50%{opacity:.2}}
+:is(.booting,.entering) #spectrum{z-index:5;will-change:transform,opacity}
+.booting #spectrum{color:#4ce2ec;transform:translateY(calc(-41dvh + 32%));opacity:.63;transition:none}
+.booting main{opacity:0}
+.entering #spectrum{color:var(--accent);transform:translateY(0);transition:color .92s ease,transform 1.14s cubic-bezier(.48,.02,.18,1),opacity .8s .3s ease}
+.entering #bootCover{opacity:0;transition:opacity .85s .18s ease}
+.entering #bootCopy{opacity:0;transition:opacity .46s ease}
+.entering main{opacity:1;transition:opacity .75s .22s ease}
+
+#scriptImport .scriptInfo{display:inline-grid;place-items:center;padding:0;min-width:0;min-height:0;width:18px;height:18px;border-radius:50%;border:1px solid currentColor;background:none;color:var(--muted);font:italic bold 13px Georgia;cursor:help;vertical-align:middle;margin:0 auto 0 6px}
+#scriptImport .scriptInfo:is(:hover,:focus-visible){color:var(--accent)}
+#scriptHint{position:fixed;inset:auto;margin:0;pointer-events:none;width:min(320px,90vw);padding:12px 15px;border-radius:12px;border:1px solid var(--line);color:var(--ink);background:var(--control);box-shadow:0 8px 24px #0003;line-height:1.7;font-size:.88rem}
+.utterance .lineNote{display:flex;align-items:center;gap:10px;margin:8px 0 0;color:var(--muted);font-size:.88rem;font-weight:400}
+.utterance .lineNote input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;color:var(--ink);background:var(--card);padding:8px 12px;font:inherit;line-height:1.55;transition:border-color .2s}
+.utterance .lineNote input:focus{outline:0;box-shadow:none;border-color:var(--accent)}
+
+.deliveryRow{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin-top:8px}
+.utterance .deliveryRow .lineNote{flex:1 1 18rem;min-width:min(100%,16rem);margin:0}
+.lineGap{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.88rem}
+.lineGap label{margin:0;font:inherit;color:inherit}
+.lineGap .gapField{width:9em;height:2.9em;background:var(--card)}
+.lineGap input::placeholder{color:var(--muted);opacity:.86}
+.lineGap[data-custom] .gapField{border-color:var(--accent)}
+#form .lineGap .inheritGap{padding:0;border:0;background:none;color:var(--accent);font-size:.82rem;min-height:0;height:auto}
+#records .recordInfo .copyScript{display:block;margin-top:5px;font-size:.76rem;color:var(--accent);background:var(--control);border:1px solid var(--line);border-radius:7px;padding:3px 7px;min-height:0;height:auto}
+#records .recordInfo .copyScript:hover{border-color:var(--accent)}
 </style>
+<div id="bootCover"></div><div id="bootCopy" role="status"><strong>声迹 VoxTrace</strong><em>/</em><span id="bootProgress">正在连接语音工作台</span><small id="bootDetail"></small></div>
 <canvas id="spectrum" aria-hidden="true"></canvas>
+<dialog id="scriptImport" aria-labelledby="scriptTitle">
+ <div class="line"><h2 id="scriptTitle">批量导入台词</h2><button type="button" id="scriptCancel">取消</button></div>
+ <div class="scriptGrid">
+  <section>
+   <div class="line"><label for="scriptRaw">粘贴台词或选择 UTF-8 文本</label><button type="button" class="scriptInfo" data-help="paste">i</button><button id="scriptOpen" type="button">打开 TXT</button></div>
+   <input type="file" hidden id="scriptFile" accept=".txt,text/plain">
+   <textarea id="scriptRaw" spellcheck="false" autofocus aria-describedby="scriptRule"></textarea>
+   <div id="scriptError" role="alert"></div>
+   <div class="line"><b id="scriptRule">说话人[本句描述]：台词</b><button type="button" class="scriptInfo" data-help="format">i</button><button type="button" id="scriptExample">填入示例</button></div>
+   <p>每行一句，补充描述可省略。说话人可自定义，支持一人或多人。</p><pre id="scriptSample"></pre>
+
+
+  </section>
+  <section>
+   <div class="line"><b>分配音色</b><button type="button" class="scriptInfo" data-help="cast">i</button><small id="scriptSummary"></small></div>
+   <div class="castHead"><span>说话人</span><span>使用音色</span></div><div id="scriptMap"></div>
+   <b>导入预览</b><button type="button" class="scriptInfo" data-help="preview">i</button><div id="scriptPreview"></div>
+  </section>
+ </div>
+ <div class="line scriptFoot"><div class="row"><select id="scriptMode" aria-label="导入方式"><option value="append">追加到末尾</option><option value="replace">替换当前草稿</option></select><button type="button" class="scriptInfo" data-help="mode">i</button></div><small id="scriptLimit" role="status"></small><button type="button" id="scriptApply">确认导入</button></div>
+</dialog>
 <dialog id="apiDocs" aria-labelledby="docsTitle">
 <div class="docsBar"><button id="docsBack" type="button" autofocus>← 返回工作台</button><h2 id="docsTitle">API 调试文档</h2></div>
 <iframe title="API 调试文档" id="docsFrame"></iframe></dialog>
@@ -491,7 +577,9 @@ html:lang(en) #library>.line,html:lang(en) .voiceLine,html:lang(en) .actions{fle
 </div>
 <dialog id="about" aria-labelledby="aboutHeading">
 <div class="line"><h2 id="aboutHeading">关于声迹</h2><button type="button" aria-label="关闭关于" onclick="dismiss(this.closest('dialog'))"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 3L13 13M13 3L3 13"/></svg></button></div>
-<div class="aboutBrand"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#strands" stroke="url(#silk)"/></svg><div><strong>声迹 · VoxTrace</strong><div>Windows 正式版 · v1.0.0</div></div></div>
+<div class="aboutBrand"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#strands" stroke="url(#silk)"/></svg><div><strong>声迹 · VoxTrace</strong><div>Windows 正式版 · v1.1.0</div></div></div>
+<div class="versionTools"><a href="https://github.com/Yeeexiu/VoxTrace" target="_blank" rel="noopener">GitHub · Yeeexiu/VoxTrace</a><button type="button" id="checkVersion">检查更新</button><a id="versionLink" href="https://github.com/Yeeexiu/VoxTrace/releases/latest" target="_blank" rel="noopener" hidden>查看发布页</a></div>
+<small id="versionStatus" role="status" aria-live="polite"></small>
 <p>声迹是一款在本机运行的 AI 配音工作台。你可以用文字设计声音，也可以用参考录音创建角色，再为同一段文案生成多个版本，试听、比较并保存。</p>
 <p>语音合成由 BreezeBlue 的 Breeze TTS 2 提供。声迹是独立开发的非官方桌面应用。</p>
 <div class="terms">应用源码采用 Apache 2.0 许可。模型和本地生成内容仅限研究及非商业用途。使用他人的声音前，请先获得授权。</div>
@@ -515,9 +603,9 @@ html:lang(en) #library>.line,html:lang(en) .voiceLine,html:lang(en) .actions{fle
 <circle cx="36.5" cy="15" r="6.65"/><circle cx="93.5" cy="15" r="6.5"/></svg></h1><span>语音工作台</span></div><svg class="air" viewBox="0 0 320 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 33 C65 30 84 -12 152 30 S245 61 320 22"/><path d="M0 33 C65 32 84 -8 152 30 S245 56 320 22"/><path d="M0 33 C65 34 84 -4 152 30 S245 51 320 22"/><path d="M0 33 C65 36 84 0 152 30 S245 46 320 22"/><path d="M0 33 C65 38 84 4 152 30 S245 41 320 22"/><path d="M0 33 C65 40 84 8 152 30 S245 36 320 22"/><path d="M0 33 C65 42 84 12 152 30 S245 31 320 22"/><path d="M0 33 C65 44 84 16 152 30 S245 26 320 22"/><path d="M0 33 C65 46 84 20 152 30 S245 21 320 22"/></svg><div id="views"><button id="writeTab" aria-pressed="true">创作</button><button id="logTab" aria-pressed="false">记录</button></div><div class="row appearance"><button id="language" type="button">English</button><button id="fontButton" type="button" popovertarget="fontPanel" title="调整界面字号" aria-label="调整界面字号"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19 8 4l6 15M4.5 13h7M14 10h8m-4 0v9"/></svg>字号</button><select id="mode" aria-label="主题"><option value="cyber">默认</option><option value="dark">深灰模式</option><option value="light">浅色模式</option></select></div></header>
 <div class="workspace"><div class="editor"><form id="form" class="card">
 <small id="saved" role="status"></small>
-<div id="studioTabs"><button type="button" id="solo" aria-pressed="true">单人配音</button><button type="button" id="dialogue" aria-pressed="false">对话模式</button></div>
+<div id="studioTabs"><button type="button" id="solo" aria-pressed="true">单人配音</button><button type="button" id="dialogue" aria-pressed="false">对话模式</button><i id="modeInk" aria-hidden="true"></i></div>
 <section id="scene" hidden>
-<div class="line"><label>对话台词</label><button type="button" id="sceneManage">角色管理</button></div>
+<div class="line"><label>对话台词</label><div class="row"><button type="button" id="scriptImportOpen">批量导入</button><button type="button" id="sceneManage">角色管理</button></div></div>
 <div id="lines"></div>
 <div class="row"><button id="addLine" type="button">＋ 添加台词</button><button type="button" id="combine">合并试听</button></div>
 <div id="mix"></div>
@@ -550,6 +638,22 @@ html:lang(en) #library>.line,html:lang(en) .voiceLine,html:lang(en) .actions{fle
 <footer class="credits"><div>声迹 · VoxTrace &nbsp; / &nbsp; 基于 BreezeBlue 的 <em>Breeze TTS 2</em> 开发 · 非官方桌面版<a id="aboutOpen" href="#about" aria-haspopup="dialog" aria-controls="about">关于</a></div><div>模型及本地生成内容仅限研究和非商业用途</div></footer></main>
 <script>
 const el=id=>document.getElementById(id);
+const bootRoot=document.documentElement,studioMain=document.querySelector('main');
+const starting=bootRoot.classList.contains('booting')&&!!window.chrome?.webview;
+const engineReady=new Promise(resolve=>{
+ if(!starting){bootRoot.classList.remove('booting');resolve();return}
+ studioMain.inert=true;
+ const listener=e=>{
+  if(e.data==='boot-ready'){
+   window.chrome.webview.removeEventListener('message',listener);resolve()
+  }else if(typeof e.data==='string'&&e.data.startsWith('boot:')){
+   const [title,detail='']=e.data.slice(5).split('\n');
+   el('bootProgress').textContent=english?({'正在连接语音工作台':'Connecting to studio','正在加载本地模型':'Loading local model','正在加载语音模型':'Loading voice model','正在准备运行环境':'Preparing runtime'}[title]||title):title;
+   el('bootDetail').textContent=detail
+  }
+ };
+ window.chrome.webview.addEventListener('message',listener)
+});
 function busy(node,on){
  node.classList.toggle('busy',on);
  node.setAttribute('aria-busy',String(on))
@@ -599,7 +703,7 @@ function groupItems(items){
 async function restore(group,version,button){
  if(submitBtn.disabled||el('chooseRef').disabled){msg.textContent='请等当前操作完成再复用配置。';return}
  const m=(version||group[0]).meta;
- if(!version&&(m.dialogue||m.trial_name&&group.length>1))return restoreDialogue(group);
+ if(m.dialogue||(!version&&m.trial_name&&group.length>1))return restoreDialogue(version?[version]:group);
  changeMode(false);
  submitBtn.disabled=true;button.disabled=true;busy(button,true);
  try{
@@ -731,6 +835,38 @@ function trashButton(items,version){
  };
  return b
 }
+function historyScript(group){
+ const names=new Map(),used=new Set();
+ return group.map(({meta:m})=>{
+  const key=m.ref_name||m.trial_name||'';
+  if(!names.has(key)){
+   const base=(m.trial_name||'').replace(/[\r\n:：\[\]【】]+/g,' ').trim()||'说话人'+(names.size+1);
+   let name=base,n=2;
+   while(used.has(name))name=base+' '+n++;
+   names.set(key,name);used.add(name)
+  }
+  const note=(m.emotion||'').replace(/[\r\n]+/g,' ').replace(/[\[【]/g,'（').replace(/[\]】]/g,'）').trim();
+  return names.get(key)+(note?'['+note+']':'')+'：'+m.text.replace(/[\r\n]+/g,' ').trim()
+ }).join('\n')
+}
+function copyScriptButton(value){
+ const b=document.createElement('button');
+ b.type='button';b.className='copyScript';b.textContent='复制文案';
+ let timer;
+ b.onclick=async()=>{
+  try{
+   await navigator.clipboard.writeText(value)
+  }catch{
+   const area=document.createElement('textarea');
+   area.value=value;area.style.cssText='position:fixed;top:0;opacity:0';document.body.append(area);
+   try{area.select();if(!document.execCommand('copy'))throw Error()}
+   catch{inform(say('复制失败，请手动选择文案复制。','Copy failed. Please select the text and copy it manually.'));return}
+   finally{area.remove();b.focus({preventScroll:true})}
+  }
+  b.textContent='已复制';clearTimeout(timer);timer=setTimeout(()=>b.textContent='复制文案',1600)
+ };
+ return b
+}
 async function loadHistory(cached=false){
  const loading=cached!==true||!historyCache;
  if(loading)busy(el('refresh'),true);
@@ -740,7 +876,7 @@ async function loadHistory(cached=false){
   historyCache=await r.json()}
   const {folder,items}=historyCache,query=el('search').value.trim().toLowerCase(),days=Number(el('period').value);
   const start=new Date();start.setHours(0,0,0,0);start.setDate(start.getDate()+1-days);
-  const groups=groupItems(items).filter(g=>(!days||g.at(-1).time*1000>=start.getTime())&&(!query||g.some(({meta:m,name})=>[name,m.text,m.instruction,m.seed,m.ref_name,m.ref_text,m.trial_name].join(' ').toLowerCase().includes(query))));
+  const groups=groupItems(items).filter(g=>(!days||g.at(-1).time*1000>=start.getTime())&&(!query||g.some(({meta:m,name})=>[name,m.text,m.instruction,m.seed,m.ref_name,m.ref_text,m.trial_name,m.emotion].join(' ').toLowerCase().includes(query))));
   filteredGroups=groups;
   const valid=new Set(groups.flat().map(i=>i.name));
   for(const name of selectedFiles)if(!valid.has(name))selectedFiles.delete(name);
@@ -767,7 +903,7 @@ async function loadHistory(cached=false){
     box.className='take';
     box.innerHTML='<div class="takeHead"><div class="takeLabel"><b></b><span></span></div><button class="reuse" title="填入此版本的文案、音色和种子，生成数量设为 1">'+reuseIcon+'复用此版</button></div><audio controls preload="none"></audio><div class="playTools"><button class="saveVoice" title="保存为音色角色">保存为角色</button><a download title="下载 WAV" aria-label="下载 WAV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a></div>';
     const head=box.querySelector('.takeHead'),one=head.querySelector('button');
-    head.querySelector('b').textContent=item.meta.trial_name||(item.meta.seed==null?'已导入':'版本 '+((item.meta.index??i)+1));
+    head.querySelector('b').textContent=(item.meta.trial_name||'')+moodTag(item.meta.emotion)||(item.meta.seed==null?'已导入':'版本 '+((item.meta.index??i)+1));
     head.querySelector('span').textContent=item.meta.seed==null?'':'种子 '+item.meta.seed;
     one.hidden=!item.meta.text||(group.length===1&&!(m.count>1));
     one.onclick=()=>restore(group,item,one);
@@ -783,9 +919,11 @@ async function loadHistory(cached=false){
     const field=(label,value)=>{
      if(value==null||value==='')return;
      const dt=document.createElement('dt'),dd=document.createElement('dd');
-     dt.textContent=label;dd.textContent=value;info.append(dt,dd)
+     dt.textContent=label;dd.textContent=value;
+     if(label==='朗读文案')dt.append(copyScriptButton(value));
+     info.append(dt,dd)
     };
-    field('朗读文案',m.dialogue?group.map(x=>x.meta.trial_name+' · '+x.meta.text).join('\n'):m.text);
+    field('朗读文案',m.dialogue?historyScript(group):m.text);
     if(m.trial_name&&!m.dialogue)field('试读角色',group.map(x=>x.meta.trial_name).join('、'));
     else field('声音描述',m.instruction||m.role_instruction);
     if(m.instruction)field('描述强度',m.cfg_scale);
@@ -811,7 +949,7 @@ el('folder').onclick=async()=>{
  try{if(!(await fetch('/open-folder',{method:'POST',headers:{'X-Breeze':'local'}})).ok)throw Error()}
  catch{inform('请复制下方文件夹路径，在资源管理器中打开。')}
 };
-loadHistory();
+const firstHistory=engineReady.then(()=>loadHistory());
 let ctx;
 function prepareSound(){
  if(!el('chime').checked)return;
@@ -1105,7 +1243,7 @@ window.addEventListener('studioOnline',async()=>{
 el('manager').onclose=()=>el('voiceList').querySelectorAll('audio').forEach(a=>a.pause());
 el('voiceFolder').onclick=()=>voiceRequest('/folder','POST').catch(e=>inform(e.message));
 role.disabled=true;
-ready.then(async()=>{
+const firstVoices=Promise.all([ready,engineReady]).then(async()=>{
  try{
   await listRoles();
   try{
@@ -1138,7 +1276,7 @@ el('roleForm').onsubmit=async e=>{
  try{
   const r=await fetch(el('roleAudio').src);
   if(!r.ok)throw Error('找不到音频，请刷新生成记录。');
-  const blob=await r.blob();
+  const blob=await withoutStudioLead(await r.blob(),r.headers);
   const file=new File([blob],r.url.startsWith('blob:')?'VoxTrace-'+crypto.randomUUID()+'.wav':decodeURIComponent(new URL(r.url).pathname.split('/').pop()),{type:'audio/wav'});
   const created=await addVoice(name,text,file,dialog.dataset.instruction);
   await listRoles();
@@ -1177,7 +1315,33 @@ function resetMix(){
  if(joined){URL.revokeObjectURL(joined);joined=''}
  el('mix').querySelector('audio')?.pause();el('mix').replaceChildren()
 }
-function changeMode(value){
+const quietTabs=matchMedia('(prefers-reduced-motion: reduce)');
+const modeInk=el('modeInk'),modeTabs=el('studioTabs');
+let modeEffects=[],inkEffect;
+function alignModeInk(animate=false){
+ const target=el(talking?'dialogue':'solo').getBoundingClientRect();
+ if(!target.width)return;
+ const left=target.left-modeTabs.getBoundingClientRect().left;
+ const old=modeInk.getBoundingClientRect();
+ inkEffect?.cancel();
+ modeInk.style.width=target.width+'px';
+ modeInk.style.transform='translateX('+left+'px)';
+ if(animate&&old.width){
+  const start=old.left-target.left+left;
+  inkEffect=modeInk.animate([
+   {transform:'translateX('+start+'px) scaleX('+old.width/target.width+')'},
+   {transform:modeInk.style.transform}
+  ],{duration:quietTabs.matches?220:300,easing:'cubic-bezier(.24,.72,.2,1)'})
+ }
+}
+const tabResize=new ResizeObserver(()=>alignModeInk());
+for(const tab of [modeTabs,el('solo'),el('dialogue')])tabResize.observe(tab);
+alignModeInk();
+function changeMode(value,userAction=false){
+ const animate=userAction&&value!==talking;
+ const before=form.getBoundingClientRect().height;
+ for(const effect of modeEffects)effect.cancel();
+ modeEffects=[];
  const active=el(value?'dialogueResult':'result'),inactive=el(value?'result':'dialogueResult');
  inactive.querySelectorAll('audio').forEach(a=>a.pause());
  inactive.hidden=true;active.hidden=false;
@@ -1191,7 +1355,151 @@ function changeMode(value){
  remember('talking',value);
  if(value&&!lines.length&&voices.length)lines=[{id:role.value,text:''},{id:byStar().find(v=>v.id!==role.value)?.id||role.value,text:''}];
  if(value)drawLines();else{el('scene').querySelectorAll('audio').forEach(a=>a.pause());fitDescription()}
+ alignModeInk(animate);
+ if(animate&&before){
+  const after=form.getBoundingClientRect().height;
+  const timing={duration:quietTabs.matches?200:270,easing:'cubic-bezier(.22,.68,.2,1)'};
+  if(Math.abs(before-after)>1)modeEffects.push(form.animate([
+   {height:before+'px',overflow:'clip'},{height:after+'px',overflow:'clip'}
+  ],timing));
+  const panels=value?[el('scene')]:[form.querySelector('.manuscript'),el('refPanel'),el('descriptionArea')];
+  for(const panel of [...panels,form.querySelector('.params'),active.closest('.card')]){
+   modeEffects.push(panel.animate([{opacity:.18,translate:quietTabs.matches?'0px 0':(value?10:-10)+'px 0'},{opacity:1,translate:'0px 0'}],timing))
+  }
+ }
 }
+const scriptDialog=el('scriptImport'),rawScript=el('scriptRaw');
+const cast=new Map();
+let parsed=[],issues=[],readingScript=false;
+const say=(zh,en)=>english?en:zh;
+
+const moodTag=m=>m?' ['+m+']':'';
+const helpText={
+ paste:['直接粘贴或打开 UTF-8 编码的 TXT 文件，最大 1 MB。每份对话最多 100 句，空行跳过。','Paste or open UTF-8 TXT (1 MB max). Up to 100 lines per dialogue. Blank lines are ignored.'],
+ format:['每行重复说话人。本句描述会叠加到角色原有描述上，只对这一句生效。写在名字后的 [ ] 或【 】中，例如 小雨[轻声，略带笑意]：早安！也可以写 小雨：早安！中英文冒号都可以，只按第一个切分。不要加行号或引号。','Repeat the speaker on each line. Add a direction to the original voice for this line only. Try May[Softly, with a smile]: Hello! or May: Hello! Only the first colon (: or ：) splits the line. Omit numbering and quotes.'],
+ cast:['名字可以是旁白、人物名或任意代号，不限于 A、B。同名共用音色，补充描述按句设置。匹配不到时请手动选择。','Use names or labels for any number of speakers. Assign one voice per name. Directions apply only to that line. Choose unmatched voices manually.'],
+ preview:['核对说话人、本句描述和音色。只朗读冒号后的内容。导入后可逐句调整，不会自动生成。','Check speaker, direction and voice. Only the dialogue is spoken. Edit each line after import before generating.'],
+ mode:['追加会保留已有台词，替换会在确认后覆盖当前草稿。','Append keeps existing lines. Replace overwrites the draft after confirmation.']
+};
+const hint=document.createElement('div');
+hint.id='scriptHint';hint.popover='manual';hint.setAttribute('role','tooltip');scriptDialog.append(hint);
+function hideHint(){if(hint.matches(':popover-open'))hint.hidePopover()}
+for(const b of scriptDialog.querySelectorAll('.scriptInfo')){
+ const show=()=>{
+  hint.textContent=say(...helpText[b.dataset.help]);hint.showPopover();
+  const r=b.getBoundingClientRect();
+  hint.style.left=Math.max(8,Math.min(innerWidth-hint.offsetWidth-8,r.left-15))+'px';
+  hint.style.top=(r.bottom+hint.offsetHeight+10<innerHeight?r.bottom+8:r.top-hint.offsetHeight-8)+'px'
+ };
+ b.setAttribute('aria-label','ⓘ');b.setAttribute('aria-describedby',hint.id);
+ b.onmouseenter=b.onfocus=b.onclick=show;b.onmouseleave=b.onblur=hideHint
+}
+scriptDialog.addEventListener('scroll',hideHint,true);scriptDialog.addEventListener('close',hideHint);
+function parseScript(source){
+ const rows=[],errors=[];
+ for(const [i,line] of source.split(/\r\n?|\n/).entries()){
+  if(!line.trim())continue;
+  const k=line.replace(/\[[^\]]*\]|【[^】]*】/g,m=>" ".repeat(m.length)).search(/[:：]/),prefix=line.slice(0,k).trim(),text=line.slice(k+1).trim();
+  const match=prefix.match(/^(.*?)(?:\[([^\[\]【】]*)\]|【([^\[\]【】]*)】)$/);
+  const name=(match?match[1]:prefix).trim(),tag=(match?.[2]??match?.[3]??'').trim();
+  const emotion=tag;
+  const reason=k<0?say('缺少冒号，请写成「说话人：台词」','Missing colon. Use Speaker: dialogue.'):
+   /[\[\]【】]/.test(name)||match&&!tag?say('请用 [本句描述] 或【本句描述】，括号内请填写描述','Enter a delivery note inside brackets'):
+   !name?say('冒号前缺少说话人标记','Missing speaker before the colon'):
+   !text?say('冒号后缺少台词','Missing dialogue after the colon'):'';
+  if(reason)errors.push(say('第 '+(i+1)+' 行 · ','Line '+(i+1)+' · ')+reason);
+  else rows.push({name,text,emotion,number:i+1});
+  if(rows.length+errors.length>100){errors.push(say('每份对话最多 100 句，请分批处理。','Limit: 100 lines per dialogue.'));break}
+ }
+ return {rows,errors}
+}
+function guessVoice(name){
+ if(/^[a-z]$/i.test(name))return '';
+ const exact=voices.filter(v=>v.name===name||roleLabel(v)===name);
+ const found=exact.length?exact:voices.filter(v=>v.name.split('·')[0].trim()===name);
+ return found.length===1?found[0].id:''
+}
+function retainedLines(){
+ return el('scriptMode').value==='append'?lines.filter(l=>l.text.trim()||l.file):[]
+}
+function scriptStatus(){
+ const n=parsed.length,kept=retainedLines().length;
+ const missing=new Set(parsed.filter(r=>!voices.some(v=>v.id===cast.get(r.name))).map(r=>r.name)).size;
+ el('scriptLimit').textContent=n+kept>100?say('合计超过 100 句，请减少台词或改为替换。','Over 100 lines. Shorten the script or replace the draft.'):
+  !voices.length?say('请先在角色管理中添加角色。','Add voices in the library first.'):
+  missing?say('还有 '+missing+' 位说话人待选音色','Assign '+missing+' more speakers'):
+  say('导入后共 '+(n+kept)+' / 100 句，不会自动生成','After import: '+(n+kept)+' / 100 lines. No automatic generation.');
+ el('scriptApply').disabled=readingScript||!n||!!issues.length||!!missing||n+kept>100;
+}
+function previewScript(){
+ const result=parseScript(rawScript.value);
+ parsed=result.rows;issues=result.errors;
+ el('scriptError').textContent=issues.join('\n');
+ const names=[...new Set(parsed.map(r=>r.name))],box=el('scriptMap'),preview=el('scriptPreview');
+ el('scriptSummary').textContent=say(names.length+' 位说话人 · '+parsed.length+' 句',names.length+' speakers · '+parsed.length+' lines');
+ box.replaceChildren();preview.replaceChildren();
+ if(!parsed.length)preview.textContent=say('粘贴台词后，在这里核对顺序和朗读内容。','Paste a script to check line order and text.');
+ for(const name of names){
+  if(!cast.has(name))cast.set(name,guessVoice(name));
+  const row=document.createElement('div'),label=document.createElement('span'),pick=document.createElement('select');
+  label.textContent=name;pick.setAttribute('aria-label',name);
+  pick.add(new Option(say('请选择音色','Choose voice'),''));
+  for(const v of byStar())pick.add(voiceOption(v));
+  pick.value=cast.get(name);pick.onchange=()=>{cast.set(name,pick.value);syncPreviewVoices();scriptStatus()};
+  row.append(label,pick);box.append(row);buildPicker(pick)
+ }
+ for(const r of parsed){
+  const div=document.createElement('div'),b=document.createElement('b');
+  div.append(b,document.createTextNode(r.text));preview.append(div)
+ }
+ syncPreviewVoices();scriptStatus()
+}
+function syncPreviewVoices(){
+ const labels=el('scriptPreview').querySelectorAll('b');
+ parsed.forEach((r,i)=>{
+  const voice=voices.find(v=>v.id===cast.get(r.name));
+  labels[i].textContent=r.number+' · '+r.name+moodTag(r.emotion)+' → '+(voice?roleLabel(voice):say('待选音色','Choose voice'))
+ })
+}
+el('scriptImportOpen').onclick=()=>{
+ if(readingScript)return;
+ el('scriptSample').textContent=say('旁白：列车缓缓进站。\n小雨[先是惊讶，随后压低声音，语速稍快]：你怎么来了？\n阿哲[带着笑意，轻快地回答]：来接你呀！\n小雨【轻声，尾音微微颤抖】：谢谢你。','Narrator: The train arrives.\nMay[Surprised at first, then lower your voice]: You came?\nLeo[Reply with a smile]: Of course!\nMay[Softly, with a slight tremble]: Thank you.');
+ rawScript.placeholder=el('scriptSample').textContent;
+ el('scriptMode').value='append';previewScript();scriptDialog.showModal()
+};
+el('scriptCancel').onclick=()=>dismiss(scriptDialog);
+rawScript.oninput=previewScript;
+el('scriptMode').onchange=scriptStatus;
+el('scriptExample').onclick=()=>{
+ rawScript.value+=(rawScript.value.trim()?'\n':'')+el('scriptSample').textContent;previewScript();rawScript.focus()
+};
+el('scriptOpen').onclick=()=>el('scriptFile').click();
+el('scriptFile').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ readingScript=true;scriptStatus();rawScript.readOnly=el('scriptOpen').disabled=el('scriptExample').disabled=true;
+ try{
+  if(!/\.txt$/i.test(file.name)||file.size>1024*1024)throw Error();
+  const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+  if(text.includes('\0'))throw Error();
+  if(!scriptDialog.open)return;
+  if(rawScript.value.trim()&&!await ask('打开 TXT','替换输入框里的文字？对话草稿暂时不变。'))return;
+  rawScript.value=text;cast.clear();previewScript()
+ }catch{await inform(say('请使用 UTF-8 编码的 TXT 文件，大小不超过 1 MB。','Choose a UTF-8 TXT file up to 1 MB.'))}
+ finally{readingScript=false;rawScript.readOnly=el('scriptOpen').disabled=el('scriptExample').disabled=false;scriptStatus()}
+};
+el('scriptApply').onclick=async()=>{
+ scriptStatus();if(el('scriptApply').disabled||!talking||submitBtn.disabled)return;
+ if(el('scriptMode').value==='replace'&&lines.some(l=>l.text.trim()||l.file)&&!await ask('替换当前草稿','替换当前对话草稿？'))return;
+ const keep=retainedLines(),incoming=parsed.map(r=>({id:cast.get(r.name),text:r.text,emotion:r.emotion}));
+ const next=keep.concat(incoming);
+ try{localStorage.setItem('voxtrace.lines',JSON.stringify(next))}catch{return inform('无法保存设置，请检查本地存储权限。')}
+ el('scriptApply').disabled=true;lines=next;resetMix();drawLines();
+ rawScript.value='';cast.clear();await dismiss(scriptDialog);
+ const box=el('lines'),first=box.children[keep.length];
+ if(first)box.scrollTop+=first.getBoundingClientRect().top-box.getBoundingClientRect().top;
+ el('saved').textContent=say('已导入 '+incoming.length+' 句台词','Imported '+incoming.length+' lines')
+};
+
 function drawLines(){
  const box=el('lines');
  box.querySelectorAll('audio').forEach(a=>a.pause());box.replaceChildren();
@@ -1204,8 +1512,16 @@ function drawLines(){
   if(!voices.some(v=>v.id===line.id))pick.add(new Option('请选择',''));
   for(const v of byStar())pick.add(voiceOption(v));
   pick.value=line.id;buildPicker(pick);input.value=line.text;
-  const changed=()=>{line.text=input.value;line.id=pick.value;delete line.file;resetMix();showClip(i);saveLines()};
-  pick.onchange=input.oninput=changed;
+  const note=document.createElement('label');
+  note.className='lineNote';
+  note.innerHTML='<span>本句补充描述</span><input type="text" placeholder="可选，例如轻声说，带一点笑意，最后几个字放慢">';
+  const mood=note.querySelector('input');
+  mood.value=line.emotion||'';
+  const delivery=document.createElement('div');delivery.className='deliveryRow';
+  input.after(delivery);delivery.append(note);
+  if(i<lines.length-1)delivery.append(lineGapControl(line,i));
+  const changed=()=>{line.emotion=mood.value;line.text=input.value;line.id=pick.value;delete line.file;resetMix();showClip(i);saveLines()};
+  mood.oninput=pick.onchange=input.oninput=changed;
   retry.onclick=()=>generate(i);
   up.disabled=!i;down.disabled=i===lines.length-1;
   const move=to=>{lines.splice(to,0,...lines.splice(i,1));resetMix();drawLines()};
@@ -1232,20 +1548,61 @@ el('addLine').onclick=()=>{
  const id=lines.at(-2)?.id||role.value;
  lines.push({id,text:''});resetMix();drawLines();el('lines').lastChild.querySelector('textarea').focus()
 };
-el('solo').onclick=()=>changeMode(false);
-el('dialogue').onclick=()=>changeMode(true);
+el('solo').onclick=()=>{if(talking)changeMode(false,true)};
+el('dialogue').onclick=()=>{if(!talking)changeMode(true,true)};
 el('sceneManage').onclick=()=>el('manage').click();
 el('speedMode').value=prefs('speed','auto');
 el('speedMode').onchange=()=>remember('speed',el('speedMode').value);
 const gapInput=el('gap');
 let gapCents=Math.round(Number(prefs('gap','0.30'))*100);
 if(!Number.isSafeInteger(gapCents)||gapCents<0)gapCents=30;
+function lineGapControl(line,index){
+ const box=document.createElement('div');
+ box.className='lineGap';
+ const field=gapInput.parentElement.cloneNode(true);
+ const input=field.querySelector('input'),[up,down]=field.querySelectorAll('button');
+ up.removeAttribute('id');down.removeAttribute('id');
+ input.id='lineGap'+index;input.removeAttribute('aria-valuenow');input.removeAttribute('value');
+ input.setAttribute('aria-label','句后停顿');
+ const label=document.createElement('label');label.htmlFor=input.id;label.textContent='句后停顿';
+ const reset=document.createElement('button');reset.type='button';reset.className='inheritGap';
+ reset.textContent='跟随全局';box.append(label,field,reset);
+ function sync(){
+  const custom=line.gapCents!=null;
+  input.value=custom?(line.gapCents/100).toFixed(2):'';
+  input.placeholder=(gapCents/100).toFixed(2);
+  box.toggleAttribute('data-custom',custom);reset.hidden=!custom
+ }
+ function update(delta=0){
+  if(input.validity.badInput)return;
+  const value=input.valueAsNumber;
+  const base=Number.isFinite(value)?Math.round((value+Number.EPSILON)*100):gapCents;
+  const next=Math.max(0,base+delta),previous=line.gapCents;
+  if(!input.value&&!delta)delete line.gapCents;
+  else if(Number.isSafeInteger(next))line.gapCents=next;
+  if(previous!==line.gapCents){saveLines();resetMix()}
+ }
+ function commit(delta=0){update(delta);sync()}
+ input.oninput=()=>update();
+ input.onblur=()=>commit();
+ input.onkeydown=e=>{
+  if(['ArrowUp','ArrowDown','Enter'].includes(e.key)){
+   e.preventDefault();commit(e.key==='Enter'?0:e.key==='ArrowUp'?10:-10)
+  }
+ };
+ up.onclick=()=>commit(10);down.onclick=()=>commit(-10);
+ reset.onclick=()=>{input.value='';commit()};
+ sync();return box
+}
+function dialogueGaps(){return lines.slice(0,-1).map(l=>l.gapCents??gapCents)}
 function commitGap(delta=0){
  const value=gapInput.valueAsNumber;
  const cents=Number.isFinite(value)?Math.round((value+Number.EPSILON)*100):gapCents;
  const next=Math.max(0,cents+delta);
  if(Number.isSafeInteger(next)&&next!==gapCents){
-  gapCents=next;resetMix();remember('gap',(next/100).toFixed(2))
+  gapCents=next;
+  for(const input of el('lines').querySelectorAll('.lineGap input'))input.placeholder=(next/100).toFixed(2);
+  resetMix();remember('gap',(next/100).toFixed(2))
  }
  gapInput.value=(gapCents/100).toFixed(2);
  gapInput.setAttribute('aria-valuenow',gapInput.value)
@@ -1259,30 +1616,41 @@ gapInput.onkeydown=e=>{
 };
 el('gapUp').onclick=()=>commitGap(10);
 el('gapDown').onclick=()=>commitGap(-10);
+// Only strip an explicitly marked prefix, never estimate silence in user audio.
+async function withoutStudioLead(blob,headers){
+ const frames=Number(headers.get('X-Lead-Frames'));
+ if(!Number.isSafeInteger(frames)||frames<=0||frames>48000||blob.size<=44+2*frames)return blob;
+ const h=new DataView(await blob.slice(0,44).arrayBuffer());
+ if(h.getUint32(0)!==0x52494646||h.getUint32(36)!==0x64617461||h.getUint16(22,true)!==1||h.getUint16(34,true)!==16||frames!==Math.round(h.getUint32(24,true)*.16))return blob;
+ const offset=44+2*frames;
+ if(new Uint8Array(await blob.slice(44,offset).arrayBuffer()).some(Boolean))return blob;
+ h.setUint32(4,blob.size-offset+36,true);h.setUint32(40,blob.size-offset,true);
+ return new Blob([h.buffer,blob.slice(offset)],{type:'audio/wav'})
+}
 el('combine').onclick=async()=>{
- commitGap();const pause=gapCents/100;
+ commitGap();const gaps=dialogueGaps();
  const files=lines.map(l=>l.file);
  busy(el('combine'),true);el('combine').disabled=true;
  try{
   const parts=[];let header,rate,size=0;
-  let silence;
-  for(const file of files){
+  const silence=new Map();
+  for(const [i,file] of files.entries()){
    const r=await fetch(lineUrl(file));if(!r.ok)throw Error('找不到音频，请刷新生成记录。');
-   const blob=await r.blob(),h=new DataView(await blob.slice(0,44).arrayBuffer());
+   const raw=await r.blob(),blob=parts.length?await withoutStudioLead(raw,r.headers):raw,h=new DataView(await blob.slice(0,44).arrayBuffer());
    if(h.getUint32(36)!==0x64617461||h.getUint16(22,true)!==1||h.getUint16(34,true)!==16||rate&&rate!==h.getUint32(24,true))throw Error('未收到有效的 WAV 音频。');
    header=h;rate=h.getUint32(24,true);
-   const bytes=Math.round(rate*pause)*2;
+   const bytes=i?Math.round(rate*gaps[i-1]/100)*2:0;
    if(size+blob.size+(parts.length?bytes:0)>0xffffffff)throw Error('合并音频过长，请缩短停顿。');
    if(parts.length&&bytes){
-    if(!silence){
+    if(!silence.has(bytes)){
      const chunk=new Blob([new Uint8Array(Math.min(bytes,65536))]);
-     silence=new Blob(Array(Math.ceil(bytes/chunk.size)).fill(chunk)).slice(0,bytes)
+     silence.set(bytes,new Blob(Array(Math.ceil(bytes/chunk.size)).fill(chunk)).slice(0,bytes))
     }
-    parts.push(silence);size+=bytes
+    parts.push(silence.get(bytes));size+=bytes
    }
    parts.push(blob.slice(44));size+=blob.size-44
   }
-  if(pause!==Number(el('gap').value)||files.join()!==lines.map(l=>l.file).join())return;
+  if(gaps.join()!==dialogueGaps().join()||files.join()!==lines.map(l=>l.file).join())return;
   header.setUint32(4,size+36,true);header.setUint32(40,size,true);resetMix();
   joined=URL.createObjectURL(new Blob([header.buffer,...parts],{type:'audio/wav'}));
   el('mix').innerHTML='<audio controls></audio><a download="VoxTrace-dialogue.wav">下载 WAV</a>';
@@ -1291,7 +1659,7 @@ el('combine').onclick=async()=>{
 };
 async function restoreDialogue(group){
  if(lines.some(l=>l.text)&&!await ask('复用配置','替换当前对话草稿？'))return;
- lines=group.map(({meta:m,name})=>({text:m.text,id:m.ref_name?.replace(/\.wav$/,'')||'',file:name}));
+ lines=group.map(({meta:m,name})=>({text:m.text,emotion:m.emotion||"",id:m.ref_name?.replace(/\.wav$/,'')||'',file:name}));
  resetMix();changeMode(true);el('seed').value=group[0].meta.seed;saveSettings();viewHistory(false)
 }
 async function batchSize(jobs){
@@ -1310,7 +1678,7 @@ async function synth(jobs,options,start,seed){
   if(file){data.set('ref_audio',file,file.name);data.set('ref_text',custom.transcript)}
  }else data.set('cfg_scale','1');
  const batch=jobs.length>1,job=jobs[0];
- if(dialogue)data.set('dialogue','true');
+ if(dialogue){data.set('dialogue','true');if(job.emotion)data.set('instruction',job.emotion)}
  if(batch){
   data.set('texts',JSON.stringify(jobs.map(x=>x.text)));data.set('studio_id',id);
   data.set('offset',start);data.set('total',count);
@@ -1346,7 +1714,7 @@ async function generate(only){
  const base=Number(el('seed').value||42);
  if(!el('seed').reportValidity()||!Number.isSafeInteger(base)||base<0||base>4294967295)return;
  const source=dialogue?(only==null?lines:[lines[only]]):Array.from({length:Number(el('count').value)},()=>({text:el('text').value,id:role.value}));
- const jobs=source.map(l=>({text:l.text.trim(),voice:custom?null:voices.find(v=>v.id===l.id)}));
+ const jobs=source.map(l=>({text:l.text.trim(),emotion:(l.emotion||"").trim(),voice:custom?null:voices.find(v=>v.id===l.id)}));
  const count=jobs.length;
  if(!dialogue&&!custom&&!jobs[0]?.voice)return inform('请先从生成结果或历史记录保存音色角色。');
  if(!count||jobs.some(j=>!j.text||!custom&&!j.voice))return inform('请为每句选择角色并填写台词。');
@@ -1366,6 +1734,9 @@ async function generate(only){
   let size=await batchSize(jobs);
   while(done<count&&!stopped){
    const group=jobs.slice(done,done+size);
+   // One instruction per batch. Keep adjacent lines with the same delivery together.
+   const split=group.findIndex(j=>j.emotion!==group[0].emotion);
+   if(split>0)group.length=split;
    const seed=(base+done+(only==null?0:only+(lines[only].revision||0)+1))%4294967296;
    submitBtn.textContent='生成中 '+(done+1)+' / '+count;
    msg.textContent=group.length>1?'批量生成 · '+group.length:fallback?'已切换为逐条生成':'正在生成第 '+(done+1)+' / '+count+' 条，已完成的版本可以先试听。';
@@ -1379,7 +1750,7 @@ async function generate(only){
     }
     const box=document.createElement('article');
     box.innerHTML='<strong></strong><audio controls preload="none"></audio><a class="download">下载 WAV</a>';
-    box.firstChild.textContent=(dialogue?(i+1)+' · '+roleLabel(job.voice):'版本 '+(done+1))+' · 种子 '+seed;
+    box.firstChild.textContent=(dialogue?(i+1)+' · '+roleLabel(job.voice)+moodTag(job.emotion):'版本 '+(done+1))+' · 种子 '+seed;
     box.querySelector('audio').src=url;
     const a=box.querySelector('a');a.href=url;a.download='VoxTrace-'+(i+1)+'-seed'+seed+'.wav';
     const save=document.createElement('button');save.textContent='保存为音色角色';
@@ -1415,7 +1786,36 @@ docsFrame.onload=()=>{
   if(!e.defaultPrevented&&e.key==='Escape'){e.preventDefault();dismiss(apiDocs)}
  });
 };
-el('aboutOpen').onclick=e=>{e.preventDefault();el('about').showModal()};
+window.openVersionPanel=()=>{
+ const d=el('about');
+ if(!d.open)d.showModal();
+ d.scrollTop=0
+};
+el('aboutOpen').onclick=e=>{e.preventDefault();openVersionPanel()};
+const versionButton=el('checkVersion');
+let versionTimer,lastVersion;
+function versionResult(state,tag=''){
+ lastVersion={state,tag};
+ clearTimeout(versionTimer);
+ const waiting=state==='checking';
+ versionButton.disabled=waiting;busy(versionButton,waiting);
+ el('versionLink').hidden=!['error','new'].includes(state);
+ el('versionStatus').textContent=({
+  checking:say('正在检查 GitHub 正式版…','Checking GitHub releases…'),
+  error:say('未能连接 GitHub，请稍后重试或打开发布页。','Could not reach GitHub. Retry or open Releases.'),
+  current:say('已是最新正式版 ','Up to date · ')+tag,
+  ahead:say('最新正式版为 ','Latest stable release: ')+tag+say('，当前预览版版本更高。',' · Your preview is newer.'),
+  new:say('发现新版本 ','Update available · ')+tag
+ })[state]||'';
+ if(waiting)versionTimer=setTimeout(()=>versionResult('error'),24000)
+}
+if(nativeNotice){
+ window.chrome.webview.addEventListener('message',e=>{
+  if(typeof e.data!=='string'||!e.data.startsWith('version:'))return;
+  const [,state,tag]=e.data.split(':');versionResult(state,tag)
+ });
+ versionButton.onclick=()=>{versionResult('checking');window.chrome.webview.postMessage('check-updates')}
+}else{versionButton.hidden=true;el('versionLink').hidden=false}
 const fontPanel=el('fontPanel'),fontSlider=el('fontSize');
 function positionFonts(){
  if(!fontPanel.matches(':popover-open'))return;
@@ -1459,11 +1859,11 @@ let decoder;
 const spectrum=el('spectrum'), ink=spectrum.getContext('2d');
 let meter, graph, bins, currentAudio, lastDraw=0, phase=0;
 const connections=new WeakMap();
-function connectMeter(audio){
+async function connectMeter(audio){
  if(!window.AudioContext)return;
  try{
   graph??=new AudioContext();
-  if(graph.state==='suspended')graph.resume().catch(()=>{});
+  if(graph.state!=='running')await graph.resume();
   if(!meter){
    meter=graph.createAnalyser();meter.fftSize=2048;meter.smoothingTimeConstant=.48;
    meter.minDecibels=-85;meter.maxDecibels=-23;
@@ -1476,22 +1876,24 @@ function connectMeter(audio){
   }
  }catch{}
 }
+let playRequest=0;
 const silkBands=new Float32Array(12);
 function drawMeter(t){
  requestAnimationFrame(drawMeter);
  if(currentAudio&&(currentAudio.paused||!currentAudio.isConnected))stopMeter();
  const dt=t-lastDraw;
- if(dt<(currentAudio?32:48))return;
+ if(dt<(bootRoot.classList.contains('entering')?14:currentAudio||bootRoot.classList.contains('booting')?30:48))return;
  lastDraw=t;
  const w=spectrum.clientWidth,h=spectrum.clientHeight,dpr=Math.min(devicePixelRatio||1,2);
  if(!w||!h)return;
  const width=Math.round(w*dpr),height=Math.round(h*dpr);
  if(spectrum.width!==width||spectrum.height!==height){spectrum.width=width;spectrum.height=height}
  ink.setTransform(dpr,0,0,dpr,0,0);ink.clearRect(0,0,w,h);
- const accent=getComputedStyle(spectrum).getPropertyValue('--accent').trim();
+ const style=getComputedStyle(spectrum),intro=bootRoot.classList.contains('booting')||bootRoot.classList.contains('entering');
+ const accent=intro?style.color:style.getPropertyValue('--accent').trim();
  const paint=ink.createLinearGradient(0,0,w,0);
  paint.addColorStop(0,accent);
- paint.addColorStop(.56,document.documentElement.dataset.mode==='cyber'?'#b78aff':accent);
+ paint.addColorStop(.56,intro||document.documentElement.dataset.mode==='cyber'?'#b78aff':accent);
  paint.addColorStop(1,accent);
  ink.strokeStyle=paint;
  // Shape the same strands with broad, overlapping bands.
@@ -1583,9 +1985,17 @@ function enhance(a){
   }catch{paint()}finally{if(id===rev)busy(canvas.parentElement,false)}
  }
  for(const event of ['waiting','playing','pause','error','canplay','ended'])a.addEventListener(event,()=>busy(play,event==='waiting'));
- play.onclick=()=>{
+ play.onclick=async()=>{
+  const request=++playRequest,src=a.src;
   if(!a.paused){a.pause();return}
-  connectMeter(a);a.play().catch(()=>time.textContent='无法播放')
+  if(play.dataset.pending){delete play.dataset.pending;busy(play,false);return}
+  play.dataset.pending=String(request);busy(play,true);
+  try{
+   await connectMeter(a);
+   if(request!==playRequest||!a.isConnected||a.src!==src||!bar.getClientRects().length)return;
+   await a.play()
+  }catch{if(request===playRequest)time.textContent='无法播放'}
+  finally{if(play.dataset.pending===String(request)){delete play.dataset.pending;busy(play,false)}}
  };
  a.addEventListener('playing',()=>startMeter(a));
  for(const name of ['pause','ended','error','waiting','emptied'])a.addEventListener(name,()=>{if(currentAudio===a)stopMeter()});
@@ -1614,6 +2024,17 @@ async function dismiss(d,value=''){
  d.classList.remove('leaving')
 }
 for(const d of document.querySelectorAll('dialog')){
+ let outsideStart=false;
+ function outside(e){
+  const r=d.getBoundingClientRect();
+  return e.target===d&&(e.clientX<r.left||e.clientX>=r.right||e.clientY<r.top||e.clientY>=r.bottom)
+ }
+ d.addEventListener('pointerdown',e=>{outsideStart=e.button===0&&outside(e)});
+ d.addEventListener('click',e=>{
+  if(outsideStart&&outside(e))d.dispatchEvent(new Event('cancel',{cancelable:true}));
+  outsideStart=false
+ });
+ d.addEventListener('close',()=>{outsideStart=false});
  d.addEventListener('cancel',e=>{
   if(e.target!==d||e.defaultPrevented)return;
   e.preventDefault();
@@ -1648,7 +2069,7 @@ function buildPicker(s){
  const sync=()=>{
   if(s.id==='role')compactRole();
   const t=s.selectedOptions[0]?.textContent||'请选择';
-  caption.textContent=s.id==='mode'?'主题 · '+t:t;b.disabled=s.disabled;b.setAttribute('aria-label',label+'，'+t);
+  caption.textContent=s.id==='mode'?'主题 · '+t:t;b.disabled=s.disabled;b.setAttribute('aria-label',(s.getAttribute('aria-label')||label)+'，'+t);
  };
  const descriptor=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
  Object.defineProperty(s,'value',{get(){return descriptor.get.call(this)},set(v){descriptor.set.call(this,v);sync()}});
@@ -1658,7 +2079,7 @@ function buildPicker(s){
  function open(){
   if(b.disabled||b.getAttribute('aria-expanded')==='true')return;
   const menu=document.createElement('div');menu.className='choiceMenu';menu.popover='auto';
-  if(s.closest('.utterance')||s===role)menu.dataset.voiceList='1';
+  if(s.closest('.utterance,#scriptMap')||s===role)menu.dataset.voiceList='1';
   menu.setAttribute('role','listbox');menu.setAttribute('aria-label',label);
   const opts=Array.from(s.options,(o,i)=>{
    const item=document.createElement('div');item.tabIndex=-1;item.setAttribute('role','option');
@@ -1733,9 +2154,14 @@ function fitDescription(){if(CSS.supports('field-sizing','content')||el('instruc
 new ResizeObserver(fitDescription).observe(form.querySelector('.manuscript'));window.addEventListener('resize',fitDescription);fitDescription();
 const translations=new Map([
  ...Object.entries({
- '项目主页':'Project on GitHub',
+ '复制文案':'Copy text','已复制':'Copied',
+ '本句补充描述':'Line direction','可选，例如轻声说，带一点笑意，最后几个字放慢':'Optional, e.g. speak softly with a smile and slow down at the end',
+ '说话人[本句描述]：台词':'Speaker[Direction]: dialogue','每行一句，补充描述可省略。说话人可自定义，支持一人或多人。':'One turn per line. Directions are optional. Use your own names for one or more speakers.',
+ '批量导入':'Import script','批量导入台词':'Import dialogue','粘贴台词或选择 UTF-8 文本':'Paste text or open a UTF-8 file','打开 TXT':'Open TXT','每行一句，格式为「说话人：台词」':'One line per turn. Speaker: dialogue','填入示例':'Insert example','中英文冒号都可以，只按第一个切分。空行会跳过。同一人连续说话，每行都要写说话人标记。不要加行号或引号。':'Use : or ：. Only the first colon separates the name. Blank lines are ignored. Repeat the name on each line. Omit numbering and quotes.','A、B 是说话人标记，也可以写“旁白”“店员”等。为每个标记选一次音色，所有同标记的台词都会使用它。只朗读冒号后的内容。':'A and B are speaker labels. You can also use Narrator or Clerk. Pick one voice per label. Only the text after the first colon is spoken.','说话人':'Speaker','使用音色':'Voice','分配音色':'Assign voices','导入预览':'Preview','导入方式':'Import mode','追加到末尾':'Append','替换当前草稿':'Replace draft','确认导入':'Import','替换输入框里的文字？对话草稿暂时不变。':'Replace the input text? Your draft will stay unchanged until import.',
+
+ '项目主页':'Project on GitHub','检查更新':'Check for updates','查看发布页':'Open Releases',
  '本地服务中断，正在重新连接…':'Reconnecting to the local service…','无法连接本地服务，请稍后重试。':'Local service unavailable. Please try again shortly.',
- '句间停顿':'Gap','秒':'s','增加 0.10 秒':'Add 0.10 s','减少 0.10 秒':'Subtract 0.10 s','合并音频过长，请缩短停顿。':'Audio too long. Reduce the gap.','单人配音':'Solo','对话模式':'Dialogue','对话台词':'Dialogue script','上移':'Move up','下移':'Move down','删除台词':'Remove line','从草稿移除这句台词？':'Remove this line from your draft?','输入这句台词':'Enter a line','重生成':'Regenerate','生成此句':'Generate line','＋ 添加台词':'+ Add line','合并试听':'Mix & preview','生成对话':'Generate dialogue','本批完成后停止':'Stop after batch','生成加速':'Acceleration','加速 · 自动':'Speed · Auto','节省显存':'Low VRAM','批量优先':'Batch first','自动参考显存和句长，批量优先每批最多 4 条，共用起始种子。节省显存逐条生成。':'Auto uses available VRAM. Batch firstes up to 4 clips. Low VRAM runs one at a time.','取消收藏':'Unfavorite','收藏角色':'Favorite','请为每句选择角色并填写台词。':'Choose a voice and enter text for every line.','替换当前对话草稿？':'Replace your current dialogue draft?','已切换为逐条生成':'Switched to sequential mode',
+ '句后停顿':'Pause after','跟随全局':'Use global','句间停顿':'Gap','秒':'s','增加 0.10 秒':'Add 0.10 s','减少 0.10 秒':'Subtract 0.10 s','合并音频过长，请缩短停顿。':'Audio too long. Reduce the gap.','单人配音':'Solo','对话模式':'Dialogue','对话台词':'Dialogue script','上移':'Move up','下移':'Move down','删除台词':'Remove line','从草稿移除这句台词？':'Remove this line from your draft?','输入这句台词':'Enter a line','重生成':'Regenerate','生成此句':'Generate line','＋ 添加台词':'+ Add line','合并试听':'Mix & preview','生成对话':'Generate dialogue','本批完成后停止':'Stop after batch','生成加速':'Acceleration','加速 · 自动':'Speed · Auto','节省显存':'Low VRAM','批量优先':'Batch first','自动参考显存和句长，批量优先每批最多 4 条，共用起始种子。节省显存逐条生成。':'Auto uses available VRAM. Batch firstes up to 4 clips. Low VRAM runs one at a time.','取消收藏':'Unfavorite','收藏角色':'Favorite','请为每句选择角色并填写台词。':'Choose a voice and enter text for every line.','替换当前对话草稿？':'Replace your current dialogue draft?','已切换为逐条生成':'Switched to sequential mode',
 
  '旧记录':'Legacy recording','未保存参考录音及原文':'Reference audio and transcript unavailable','推测分组，未保存参考录音及原文':'Inferred batch without reference audio or transcript','无法读取上次设置。':'Cannot read saved settings.','声音描述':'Voice description','无法保存设置，请检查本地存储权限。':'Cannot save settings. Check storage permissions.','已保留原文，请首次绑定录音。':'Transcript saved. Choose the corresponding recording.','服务忙，请稍后重试。':'Service busy. Try again later.','未收到有效的 WAV 音频。':'No valid WAV audio received.','自动保存失败，请手动下载。':'Auto-save failed. Download manually.','找不到音频，请刷新生成记录。':'Audio missing. Refresh history.','导出失败，请重试。':'Export failed. Try again.','删除失败':'Deletion failed','参考录音已丢失，原配置未更改。':'Reference missing. Settings unchanged.','操作未完成，请刷新重试':'Refresh and try again.','本地角色库暂时不可用。':'Local voice library unavailable.','请复制下方文件夹路径，在资源管理器中打开。':'Copy this path and open it in File Explorer.','请在高级设置中填写 0 到 4294967295 之间的整数种子。':'Enter a whole number from 0 to 4294967295.','桌面通知发送失败，请检查通知权限。':'Check notification permissions.','提示音播放失败。':'Cannot play chime.','提示音无法播放，请检查系统音量和应用声音设置。':'Cannot play chime. Check volume settings.','已加载旧参数。旧记录未保存参考录音和原文，如需克隆请补选。':'Legacy settings restored. Add reference audio and a transcript for cloning.',
 
@@ -1744,7 +2170,7 @@ const translations=new Map([
  '描述强度':'Guidance','（越大越强调声音描述）':' (higher follows the prompt more closely)','数值越大，越强调声音描述':'Higher values emphasize the voice description','随机种子':'Seed','（换个数字，试试不同声音）':' (change for a different take)','更换种子可尝试不同声音效果':'Change the seed for a different take','生成数量':'Clips','桌面通知':'Notifications','完成提示音':'Chime','生成语音':'Generate','本批完成后停止':'Stop after clip','本次生成':'Current batch','准备就绪':'Ready','生成记录':'History','多选':'Select','打开文件夹':'Open folder','刷新':'Refresh','搜索记录':'Search history','搜索文案、声音描述、种子…':'Search script, description or seed…','筛选日期':'Date range','全部时间':'All time','今天':'Today','近 7 天':'Last 7 days','近 30 天':'Last 30 days','全选':'Select all','下载 ZIP':'Download ZIP','删除':'Delete','加载更多':'Load more','复用配置':'Reuse','复用此版':'Reuse take','保存为角色':'Save voice','下载 WAV':'Download WAV','文案与参数':'Script & settings','试读角色':'Voices','参考录音':'Reference audio','已导入':'Imported','暂无记录':'No history yet','没有匹配的记录，请调整筛选条件。':'No matches. Try a different filter.','已复用配置，可直接修改或生成。':'Settings restored. Edit or generate now.',
  '点名称单选，勾选可多选（最多 10 个）':'Click a name for one voice or check up to 10.','请选择':'Select','音色角色管理':'Voice library','打开角色文件夹':'Open voice folder','关闭':'Close','导入角色':'Import','导出全部':'Export all','导入支持角色包 ZIP 或 WAV 录音':'Import a voice ZIP or WAV file','使用':'Use','导出':'Export','重命名':'Rename','音色描述':'Voice description','保存为音色角色':'Save as voice','角色名称':'Voice name','例如，温柔女旁白':'e.g. Gentle narrator','这段音频实际朗读的文字':'Exact transcript of this recording','请填写录音中完整、准确的原文':'Enter the full transcript','保存角色':'Save voice','取消':'Cancel','确定':'OK','提示':'Notice','角色操作失败':'Voice operation failed','导出角色':'Export voice','导出全部角色':'Export all voices','确认导出':'Export','重命名角色':'Rename voice','输入新的角色名称':'Enter a new name','删除角色':'Delete voice','移入回收站':'Move to trash','删除此版本':'Delete take','删除整组记录':'Delete batch','删除选中记录':'Delete selected clips','删除记录':'Delete recording','选择整组':'Select batch','选择此版本':'Select take','保存为音色角色':'Save as voice','未记录音色描述':'No description saved','请核对原文。音频和原文保存在本地角色文件夹。':'Check the transcript. Both files are stored locally.','请试听并填写录音原文，确认已获得声音使用授权。':'Listen and enter the transcript. Make sure you have permission to use the voice.','暂无角色，可从生成结果或历史记录中保存。':'Save a voice from a generated clip or your history.','从本次生成或历史记录中选择「保存为音色角色」，即可添加声音。':'Choose Save as voice on a clip to add a voice.',
  '播放':'Play','暂停':'Pause','播放进度':'Seek','播放倍速':'Speed','音量':'Volume','无法播放':'Playback failed','加载角色…':'Loading voice…','正在准备生成…':'Preparing…','正在读取上次的录音…':'Loading reference…','请同时提供参考录音和对应文字，或将两项都留空。':'Provide both reference audio and transcript or leave both empty.','请先从生成结果或历史记录保存音色角色。':'Save a voice from a clip first.','角色音频读取失败，请在角色管理中检查。':'Cannot load audio. Check your voice library.','请选择声迹角色包（ZIP）或 WAV 录音。':'Choose a VoxTrace ZIP or WAV file.','请选择不超过 256 MB 的角色包。':'Choose a voice archive up to 256 MB.','请填写角色名称和录音原文。':'Enter the name and transcript.','记录加载失败，请刷新重试。':'Cannot load history. Try refreshing.','请等当前操作完成再复用配置。':'Wait for the current operation to finish.',
- '关于':'About','关于声迹':'About VoxTrace','关闭关于':'Close About','Windows 正式版 · v1.0.0':'Windows · v1.0.0','声迹是一款在本机运行的 AI 配音工作台。你可以用文字设计声音，也可以用参考录音创建角色，再为同一段文案生成多个版本，试听、比较并保存。':'VoxTrace is a local AI voice studio. Design voices from prompts or recordings, then generate, compare and save takes.','语音合成由 BreezeBlue 的 Breeze TTS 2 提供。声迹是独立开发的非官方桌面应用。':'An independent, unofficial desktop app powered by Breeze TTS 2 from BreezeBlue.','应用源码采用 Apache 2.0 许可。模型和本地生成内容仅限研究及非商业用途。使用他人的声音前，请先获得授权。':'Source code is licensed under Apache 2.0. The model and local outputs are limited to research and non-commercial use. Obtain permission before using someone else’s voice.','开发者工具':'Developer tools','供开发者查看接口参数，测试如何从其他程序调用本机的语音合成服务。':'Inspect and test the local speech API.','API 调试文档':'API docs','← 返回工作台':'← Back to studio','开发 · 非官方桌面版':' · Unofficial desktop app','模型及本地生成内容仅限研究和非商业用途':'Model and outputs for research and non-commercial use only','将此记录的文案、音色及生成参数填入编辑区':'Restore script, voice and settings','填入此版本的文案、音色和种子，生成数量设为 1':'Restore this take with its original seed'
+ '关于':'About','关于声迹':'About VoxTrace','关闭关于':'Close About','Windows 正式版 · v1.1.0':'Windows · v1.1.0','声迹是一款在本机运行的 AI 配音工作台。你可以用文字设计声音，也可以用参考录音创建角色，再为同一段文案生成多个版本，试听、比较并保存。':'VoxTrace is a local AI voice studio. Design voices from prompts or recordings, then generate, compare and save takes.','语音合成由 BreezeBlue 的 Breeze TTS 2 提供。声迹是独立开发的非官方桌面应用。':'An independent, unofficial desktop app powered by Breeze TTS 2 from BreezeBlue.','应用源码采用 Apache 2.0 许可。模型和本地生成内容仅限研究及非商业用途。使用他人的声音前，请先获得授权。':'Source code is licensed under Apache 2.0. The model and local outputs are limited to research and non-commercial use. Obtain permission before using someone else’s voice.','开发者工具':'Developer tools','供开发者查看接口参数，测试如何从其他程序调用本机的语音合成服务。':'Inspect and test the local speech API.','API 调试文档':'API docs','← 返回工作台':'← Back to studio','开发 · 非官方桌面版':' · Unofficial desktop app','模型及本地生成内容仅限研究和非商业用途':'Model and outputs for research and non-commercial use only','将此记录的文案、音色及生成参数填入编辑区':'Restore script, voice and settings','填入此版本的文案、音色和种子，生成数量设为 1':'Restore this take with its original seed'
  })
 ]);
 const formats=[[/^批量生成 · /,'Batch · '],
@@ -1779,7 +2205,7 @@ function localize(node){
  const text=node.nodeType===3;
  if(!text&&node.nodeType!==1)return;
  const parent=text?node.parentElement:node;
- if(!parent||parent.closest('script,style,textarea,select,svg,summary strong,dd,#voiceList strong,#inspectTitle,#language'))return;
+ if(!parent||parent.closest('script,style,textarea,select,svg,#scriptPreview,#scriptMap,#scriptSample,summary strong,dd,#voiceList strong,#inspectTitle,#language'))return;
  if(parent.closest('[data-voice-list] [role=option]')&&node.data!=='请选择')return;
  if(text&&parent.closest('.pick-role,.utterance .pick')&&node.data!=='请选择'&&!originals.has(node))return;
  for(const k of text?['text']:languageAttrs){
@@ -1805,6 +2231,7 @@ function language(en){
  try{localStorage.setItem('voxtrace.language',en?'en':'zh')}catch{}
  if(nativeNotice)window.chrome.webview.postMessage(en?'lang:en':'lang:zh');
  translateTree(document.body);
+ if(lastVersion)versionResult(lastVersion.state,lastVersion.tag);
  requestAnimationFrame(fitDescription)
 }
 el('language').onclick=()=>language(!english);
@@ -1817,6 +2244,21 @@ new MutationObserver(changes=>{
 }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:languageAttrs});
 try{language(localStorage.getItem('voxtrace.language')==='en')}catch{language(false)}
 
+if(starting)engineReady.then(async()=>{
+ await Promise.race([Promise.allSettled([firstHistory,firstVoices]),new Promise(done=>setTimeout(done,1500))]);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  bootRoot.classList.replace('booting','entering');
+  const finish=()=>{
+   if(!bootRoot.classList.contains('entering'))return;
+   bootRoot.classList.remove('entering');studioMain.inert=false;
+   el('bootCopy').remove();el('bootCover').remove()
+  };
+  spectrum.addEventListener('transitionend',function end(e){
+   if(e.propertyName==='transform'){spectrum.removeEventListener('transitionend',end);finish()}
+  });
+  setTimeout(finish,1450)
+ }))
+});
 </script></html>
 
 

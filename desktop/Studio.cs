@@ -9,8 +9,8 @@ using System.Net.Http;
 using System.Runtime.InteropServices;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
-[assembly:System.Reflection.AssemblyInformationalVersion("1.0.0")]
-[assembly:System.Reflection.AssemblyFileVersion("1.0.0.0")]
+[assembly:System.Reflection.AssemblyInformationalVersion("1.1.0")]
+[assembly:System.Reflection.AssemblyFileVersion("1.1.0.0")]
 class Studio:Form {
  const string url="http://127.0.0.1:17860/";
  static string root=AppDomain.CurrentDomain.BaseDirectory;
@@ -43,38 +43,51 @@ class Studio:Form {
    string value=File.ReadAllText(Path.Combine(dir,"repository.txt")).Trim();
    if(System.Text.RegularExpressions.Regex.IsMatch(value,@"^[A-Za-z0-9-]+/[A-Za-z0-9_][A-Za-z0-9_.-]*$"))return value;
   }catch(IOException){}catch(UnauthorizedAccessException){}
-  return "";
+  return "Yeeexiu/VoxTrace";
  }
  static Version ReleaseVersion(string tag){
   var match=System.Text.RegularExpressions.Regex.Match(tag??"",@"^v?(\d+\.\d+\.\d+)(?:-preview\.(\d+))?$");
   Version value;
   return match.Success&&Version.TryParse(match.Groups[1].Value+"."+(match.Groups[2].Success?match.Groups[2].Value:"2147483647"),out value)?value:null;
  }
+ ToolStripMenuItem update;
+ bool checking;
+ async Task<string> LatestStable(){
+  System.Net.ServicePointManager.SecurityProtocol |= System.Net.SecurityProtocolType.Tls12;
+  using(var http=new HttpClient()){
+   http.Timeout=TimeSpan.FromSeconds(18);
+   http.DefaultRequestHeaders.UserAgent.ParseAdd("VoxTrace/"+Application.ProductVersion);
+   string json=await http.GetStringAsync("https://api.github.com/repos/"+Project+"/releases/latest");
+   var row=new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<System.Collections.Generic.Dictionary<string,object>>(json);
+   string tag=row["tag_name"] as string;
+   if((bool)row["draft"]||(bool)row["prerelease"]||ReleaseVersion(tag)==null||tag.Contains("-"))throw new FormatException();
+   return tag;
+  }
+ }
  async Task CheckUpdates(){
+  if(checking)return;
+  checking=true;
+  update.Enabled=false;
+  string state="error",tag="";
   try{
-   string current=Application.ProductVersion;
-   Version installed=ReleaseVersion(current);
+   if(web.CoreWebView2!=null&&web.Source!=null&&web.Source.AbsoluteUri==url)
+    web.CoreWebView2.PostWebMessageAsString("version:checking:");
+   tag=await LatestStable();
+   var installed=ReleaseVersion(Application.ProductVersion);
    if(installed==null)throw new FormatException();
-   string newest=null;
-   Version best=null;
-   using(var http=new HttpClient()){
-    http.Timeout=TimeSpan.FromSeconds(20);
-    http.DefaultRequestHeaders.UserAgent.ParseAdd("VoxTrace/"+current);
-    string json=await http.GetStringAsync("https://api.github.com/repos/"+Project+"/releases?per_page=100");
-    var rows=new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<System.Collections.Generic.Dictionary<string,object>[]>(json);
-    foreach(var row in rows){
-     if((bool)row["draft"]||(bool)row["prerelease"])continue;
-     string tag=row["tag_name"] as string;
-     var v=ReleaseVersion(tag);
-     if(v!=null&&(best==null||v>best)){best=v;newest=tag;}
-    }
+   int diff=ReleaseVersion(tag).CompareTo(installed);
+   state=diff>0?"new":diff==0?"current":"ahead";
+  }catch(Exception ex){
+   try{File.AppendAllText(Path.Combine(dir,"updates.log"),DateTime.Now+" update check: "+ex.GetType().Name+Environment.NewLine);}catch(Exception){}
+  }finally{
+   checking=false;
+   if(!IsDisposed&&!Disposing){
+    update.Enabled=true;
+    if(web.CoreWebView2!=null&&web.Source!=null&&web.Source.AbsoluteUri==url){
+     web.CoreWebView2.PostWebMessageAsString("version:"+state+":"+tag);
+    }else MessageBox.Show(english?"Please open the studio to check for updates.":"请在工作台加载完成后检查更新。","VoxTrace");
    }
-   if(IsDisposed)return;
-   if(best==null){MessageBox.Show(english?"No published builds yet.":"暂无已发布版本。","VoxTrace");return;}
-   if(best<=installed){MessageBox.Show((english?"You are up to date. ":"已是最新版本。 ")+current,"VoxTrace");return;}
-   if(MessageBox.Show((english?"New version available: ":"发现新版本 ")+newest+(english?"\nOpen download page?":"\n打开下载页面吗？"),"VoxTrace",MessageBoxButtons.YesNo)==DialogResult.Yes)
-    Process.Start(new ProcessStartInfo("https://github.com/"+Project+"/releases/tag/"+newest){UseShellExecute=true});
-  }catch(Exception){if(!IsDisposed)MessageBox.Show(english?"Unable to check GitHub Releases. Try again later.":"暂时无法获取 GitHub 发布信息，请稍后再试。","VoxTrace");}
+  }
  }
  bool english;
  NotifyIcon tray;
@@ -106,15 +119,21 @@ class Studio:Form {
   bool hide=false;
   try{hide=File.Exists(preference)&&File.ReadAllText(preference)=="tray";}catch(IOException){}catch(UnauthorizedAccessException){}
   SetCloseMode(hide,false);
-  var update=new ToolStripMenuItem("检查更新");
-  update.Enabled=Project!="";
-  update.Click+=async(s,e)=>{update.Enabled=false;try{await CheckUpdates();}finally{if(!IsDisposed)update.Enabled=true;}};
+  update=new ToolStripMenuItem("检查更新");
+  update.Click+=async(s,e)=>{
+   ShowStudio();
+   if(loading||web.CoreWebView2==null||web.Source==null||web.Source.AbsoluteUri!=url){
+    MessageBox.Show(this,english?"Please wait for the studio to load.":"请等待工作台加载完成。","VoxTrace");return;
+   }
+   await web.ExecuteScriptAsync("window.openVersionPanel?.()");
+   await CheckUpdates();
+  };
   menu.Items.Add(update);
   menu.Items.Add("关于",null,async(s,e)=>{
    ShowStudio();
-   if(web.CoreWebView2!=null && web.Source!=null && web.Source.AbsoluteUri==url)
-    await web.ExecuteScriptAsync("document.getElementById('aboutOpen')?.click()");
-   else MessageBox.Show(this,"声迹 VoxTrace · 1.0.0\n基于 Breeze TTS 2 的本地语音工作台。","关于声迹");
+   if(!loading && web.CoreWebView2!=null && web.Source!=null && web.Source.AbsoluteUri==url)
+    await web.ExecuteScriptAsync("window.openVersionPanel?.()");
+   else MessageBox.Show(this,"声迹 VoxTrace · 1.1.0\n基于 Breeze TTS 2 的本地语音工作台。","关于声迹");
   });
   menu.Items.Add("退出",null,(s,e)=>{quitRequested=true;Close();});
   tray=new NotifyIcon{Icon=Icon,ContextMenuStrip=menu,Text="声迹 · VoxTrace",Visible=true};
@@ -127,10 +146,11 @@ class Studio:Form {
   };
   FormClosed+=(s,e)=>{tray.Visible=false;tray.Dispose();menu.Dispose();};
  }
- void NotifyCompletion(object sender,CoreWebView2WebMessageReceivedEventArgs e){
+ async void NotifyCompletion(object sender,CoreWebView2WebMessageReceivedEventArgs e){
   if(e.Source!=url)return;
   string message;
   try{message=e.TryGetWebMessageAsString();}catch(ArgumentException){return;}
+  if(message=="check-updates"){await CheckUpdates();return;}
   if(message=="lang:en"||message=="lang:zh"){
    english=message=="lang:en";
    var items=tray.ContextMenuStrip.Items;
@@ -187,9 +207,9 @@ class Studio:Form {
   SetupTray(file);
   BackColor=Color.FromArgb(11,17,35);status.ForeColor=Color.Turquoise;
   status.Dock=DockStyle.Fill;status.TextAlign=ContentAlignment.MiddleCenter;
-  status.Font=new Font("Microsoft YaHei UI",15);status.Text="声  迹    /    正在连接语音工作台…";
+  status.Font=new Font("Microsoft YaHei UI",15);status.Text="正在连接语音工作台";
   web.Dock=DockStyle.Fill;web.DefaultBackgroundColor=BackColor;
-  Controls.Add(status);Controls.Add(web);Shown+=Launch;
+  Controls.Add(status);Controls.Add(web);status.Hide();Shown+=Launch;
  }
  ProcessStartInfo launchInfo;
  async void WatchBackend(){
@@ -227,8 +247,49 @@ class Studio:Form {
   try{return (await client.GetStringAsync(url+"health")).Contains("sample_rate") && (await client.GetStringAsync(url)).Contains("id=\"spectrum\"");}
   catch{return false;}
  }
+ bool loading=true;
+ async Task PrepareWindow(){
+   var env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"VoxTraceStudio","WebView"));
+   await web.EnsureCoreWebView2Async(env);
+   web.CoreWebView2.WebMessageReceived+=NotifyCompletion;
+   await web.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync("if(window===top)window.voxTraceDesktop=true;");
+   web.CoreWebView2.NavigationStarting+=(s,e)=>{if(!e.Uri.StartsWith(url,StringComparison.OrdinalIgnoreCase))e.Cancel=true;};
+   var loaded=new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+   web.CoreWebView2.NavigationCompleted+=(s,e)=>{
+    if(e.IsSuccess){
+     status.Hide();web.Focus();
+     if(loading)web.CoreWebView2.PostWebMessageAsString("boot:"+status.Text);
+     loaded.TrySetResult(true);
+    }else loaded.TrySetException(new IOException("工作台加载失败，请重新启动。"));
+   };
+   status.TextChanged+=(s,e)=>{
+    if(loading&&loaded.Task.Status==TaskStatus.RanToCompletion&&!IsDisposed)
+     web.CoreWebView2.PostWebMessageAsString("boot:"+status.Text);
+   };
+   // Keep the production origin so local storage, voices and the canvas survive startup.
+   var core=web.CoreWebView2;
+   core.AddWebResourceRequestedFilter(url,CoreWebView2WebResourceContext.Document);
+   core.WebResourceRequested+=(s,e)=>{
+    if(!loading||e.Request.Uri!=url||e.ResourceContext!=CoreWebView2WebResourceContext.Document)return;
+    var page=File.ReadAllText(Path.Combine(root,"breeze-tts","breeze_infer","web.html"));
+    page=page.Replace("<html lang=", "<html class='booting' lang=");
+    var stream=new MemoryStream(System.Text.Encoding.UTF8.GetBytes(page),false);
+    e.Response=env.CreateWebResourceResponse(stream,200,"OK","Content-Type: text/html; charset=utf-8\r\nCache-Control: no-store");
+   };
+   web.CoreWebView2.NewWindowRequested+=(s,e)=>{
+    e.Handled=true;
+    string home="https://github.com/"+Project;
+    if(e.IsUserInitiated&&(e.Uri==home||e.Uri==home+"/releases/latest")){
+     try{Process.Start(new ProcessStartInfo(e.Uri){UseShellExecute=true});}
+     catch(Exception){MessageBox.Show(this,e.Uri,"VoxTrace");}
+    }
+   };
+   web.CoreWebView2.Navigate(url);
+   await loaded.Task;
+ }
  async void Launch(object sender,EventArgs args){
   try{
+   var windowTask=PrepareWindow();
    {
     if(await Ready())throw new Exception("17860 端口已被占用，请退出另一份工作台。");
     if(!File.Exists(Path.Combine(dir,"accepted-v1.1"))){
@@ -249,23 +310,15 @@ class Studio:Form {
      if(server.HasExited||timer.Elapsed.TotalHours>8)throw new Exception("模型服务未能启动，请检查端口 17860 和 desktop\\backend.log。");
      string msg="正在准备运行环境";
      try{msg=File.ReadAllText(Path.Combine(dir,"progress.txt"));}catch(IOException){}
-     status.Text="声迹   /   "+msg+new string('·',1+i%3)+"\n\n"+((int)timer.Elapsed.TotalSeconds)+" 秒 · 首次下载可能较久，请保持联网";
+     status.Text=msg+"\n"+((int)timer.Elapsed.TotalSeconds)+" 秒 · 首次下载可能较久，请保持联网";
      await Task.Delay(750);
     }
    }
    if(IsDisposed)return;
-   var env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"VoxTraceStudio","WebView"));
-   await web.EnsureCoreWebView2Async(env);
-   web.CoreWebView2.WebMessageReceived+=NotifyCompletion;
-   await web.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync("if(window===top)window.voxTraceDesktop=true;");
-   web.CoreWebView2.NavigationStarting+=(s,e)=>{if(!e.Uri.StartsWith(url,StringComparison.OrdinalIgnoreCase))e.Cancel=true;};
-   web.CoreWebView2.NavigationCompleted+=(s,e)=>{if(e.IsSuccess){status.Hide();web.Focus();}else status.Text="加载失败，请重新启动工作台";};
-   web.CoreWebView2.NewWindowRequested+=(s,e)=>{
-    e.Handled=true;
-    if(e.IsUserInitiated && System.Text.RegularExpressions.Regex.IsMatch(e.Uri,@"^https://github[.]com/[A-Za-z0-9-]+/[A-Za-z0-9_.-]+/?$"))
-     Process.Start(new ProcessStartInfo(e.Uri){UseShellExecute=true});
-   };
-   web.CoreWebView2.Navigate(url);
+   await windowTask;
+   if(IsDisposed)return;
+   loading=false;
+   web.CoreWebView2.PostWebMessageAsString("boot-ready");
    if(server!=null)WatchBackend();
   }catch(Exception ex){if(!IsDisposed){MessageBox.Show(this,ex.Message,"VoxTrace 启动失败");quitRequested=true;Close();}}
  }
